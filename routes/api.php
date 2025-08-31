@@ -77,6 +77,14 @@ Route::group(['prefix' => 'admin'], function () {
     Route::post('/lich-lam-viec/data/{id_bac_si}', [LichLamViecController::class, 'getNgayLamViecBacSi']);
 
 
+    // Admin quản lý lịch làm việc
+    Route::get('/lich-lam-viec/data', [LichLamViecController::class, 'getDataLichLamViec']);
+    Route::post('/lich-lam-viec/tim-kiem', [LichLamViecController::class, 'timKiemLichLamViec']);
+    Route::post('/lich-lam-viec/create', [LichLamViecController::class, 'createLichLamViec']);
+    Route::post('/lich-lam-viec/update', [LichLamViecController::class, 'updateLichLamViec']);
+    Route::post('/lich-lam-viec/delete', [LichLamViecController::class, 'deleteLichLamViec']);
+    Route::post('/lich-lam-viec/kiem-tra-trung-lich', [LichLamViecController::class, 'kiemTraTrungLich']);
+
 
     // Quản lý bác sĩ
     Route::get('/bac-si/data', [BacSiController::class, 'getDataBacSi']);
