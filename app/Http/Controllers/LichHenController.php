@@ -9,6 +9,7 @@ use App\Models\LichLamViec;
 use App\Models\PhieuDatLich;
 use Illuminate\Http\Request;
 use App\Http\Requests\LichHen\CreateLichHenRequest;
+use App\Http\Requests\LichHen\ChangeStatusLichHenRequest;
 use App\Http\Requests\LichHen\XacNhanLichHenRequest;
 use App\Http\Requests\LichHen\HoanThanhLichHenRequest;
 use App\Http\Requests\LichHen\HuyLichHenRequest;
@@ -20,9 +21,9 @@ class LichHenController extends Controller
 {
     public function getLichHenData(Request $request)
     {
-        $data = PhieuDatLich::join('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
-            ->join('chi_tiet_dat_lichs', 'phieu_dat_lichs.id', '=', 'chi_tiet_dat_lichs.id_phieu_dat_lich')
-            ->join('bac_sis', 'chi_tiet_dat_lichs.id_bac_si', '=', 'bac_sis.id')
+        $data = PhieuDatLich::Join('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
+            ->Join('chi_tiet_dat_lichs', 'phieu_dat_lichs.id', '=', 'chi_tiet_dat_lichs.id_phieu_dat_lich')
+            ->Join('bac_sis', 'chi_tiet_dat_lichs.id_bac_si', '=', 'bac_sis.id')
             ->select(
                 'phieu_dat_lichs.id',
                 'phieu_dat_lichs.id_benh_nhan',
@@ -221,61 +222,59 @@ class LichHenController extends Controller
             ]);
         }
     }
-    public function changeStatusLichHen(Request $request)
+    public function changeStatusLichHen(ChangeStatusLichHenRequest $request)
     {
-        if (empty($request->id)) {
-            return response()->json([
-                'status' => false,
-                'message' => 'ID lịch hẹn là bắt buộc'
-            ]);
-        }
         $id = $request->id;
-        $chiTiet = ChiTietDatLich::find($id);
-        $phieuDatLich = null;
-
-        if ($chiTiet) {
-            $phieuDatLich = PhieuDatLich::find($chiTiet->id_phieu_dat_lich);
-        } else {
-            $phieuDatLich = PhieuDatLich::find($id);
-            if (!$phieuDatLich) {
-                $chiTiet = ChiTietDatLich::where('id_phieu_dat_lich', $id)->first();
+        $phieuDatLich = PhieuDatLich::find($id);
+        if (!$phieuDatLich) {
+            $chiTiet = ChiTietDatLich::find($id);
+            if ($chiTiet) {
+                $phieuDatLich = PhieuDatLich::find($chiTiet->id_phieu_dat_lich);
             }
         }
+
         if (!$phieuDatLich) {
             return response()->json([
                 'status' => false,
                 'message' => 'Không tìm thấy lịch hẹn'
             ], 404);
         }
-        if ($phieuDatLich->tinh_trang == 2) {
+
+        $tinhTrangHienTai = $phieuDatLich->tinh_trang;
+
+        if ($tinhTrangHienTai == PhieuDatLich::TINH_TRANG_DA_HUY ||
+            $tinhTrangHienTai == PhieuDatLich::TINH_TRANG_DA_THANH_CONG) {
             return response()->json([
                 'status' => false,
-                'message' => 'Lịch hẹn đã huỷ, không thể đổi trạng thái khác'
+                'message' => 'Lịch hẹn này không thể thay đổi trạng thái'
             ]);
         }
 
-        if ($phieuDatLich->tinh_trang == 3) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Lịch hẹn đã hoàn thành, không thể đổi trạng thái khác'
-            ]);
-        }
+        $tinhTrangMoi = null;
 
-        if ($phieuDatLich->tinh_trang == 0) {
-            $phieuDatLich->tinh_trang = 1;
-        } else if ($phieuDatLich->tinh_trang == 1) {
-            $phieuDatLich->tinh_trang = 3;
+        if ($tinhTrangHienTai == PhieuDatLich::TINH_TRANG_CHO_XAC_NHAN) {
+            $tinhTrangMoi = PhieuDatLich::TINH_TRANG_DA_XAC_NHAN;
+        } elseif ($tinhTrangHienTai == PhieuDatLich::TINH_TRANG_DA_XAC_NHAN) {
+            $tinhTrangMoi = PhieuDatLich::TINH_TRANG_DA_THANH_CONG;
         } else {
-            $phieuDatLich->tinh_trang = 0;
+            return response()->json([
+                'status' => false,
+                'message' => 'Trạng thái hiện tại không hợp lệ'
+            ]);
         }
-        $phieuDatLich->save();
+
+        $phieuDatLich->update(['tinh_trang' => $tinhTrangMoi]);
+
+        $benhNhan = BenhNhan::find($phieuDatLich->id_benh_nhan);
 
         return response()->json([
             'status' => true,
-            'message' => 'Cập nhật trạng thái lịch hẹn thành công cho bệnh nhân ' . BenhNhan::find($phieuDatLich->id_benh_nhan)->ho_ten,
+            'message' => 'Cập nhật trạng thái lịch hẹn thành công cho bệnh nhân ' . $benhNhan->ho_ten,
             'data' => [
-                'phieu_dat_lich' => $phieuDatLich,
-                'chi_tiet_dat_lich' => $chiTiet,
+                'phieu_dat_lich' => $phieuDatLich->fresh(),
+                'trang_thai_cu' => $tinhTrangHienTai,
+                'trang_thai_moi' => $tinhTrangMoi,
+                'ten_benh_nhan' => $benhNhan->ho_ten
             ],
         ]);
     }

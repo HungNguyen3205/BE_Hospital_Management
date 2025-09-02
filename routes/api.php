@@ -63,6 +63,7 @@ Route::group(['prefix' => 'admin'], function () {
     Route::post('/ho-so-benh-an/change-status', [HoSoBenhAnController::class, 'changeStatusHoSoBenhAn']);
     //---với api này thì hồ sơ bệnh án chỉ có thể xem chứ không thể đổi trạng thái của hồ sơ--\\
 
+
     // Quản lý lịch hẹn
     Route::get('/lich-hen/data', [LichHenController::class, 'getLichHenData']);
     Route::post('/lich-hen/tim-kiem', [LichHenController::class, 'timKiemLichHen']);
@@ -76,6 +77,18 @@ Route::group(['prefix' => 'admin'], function () {
     // Quản lý lịch làm việc
     Route::post('/lich-lam-viec/data/{id_bac_si}', [LichLamViecController::class, 'getNgayLamViecBacSi']);
 
+
+    // Admin quản lý lịch làm việc
+    Route::get('/lich-lam-viec/data', [LichLamViecController::class, 'getDataLichLamViec']);
+    Route::post('/lich-lam-viec/tim-kiem', [LichLamViecController::class, 'timKiemLichLamViec']);
+    Route::post('/lich-lam-viec/create', [LichLamViecController::class, 'createLichLamViec']);
+    Route::post('/lich-lam-viec/update', [LichLamViecController::class, 'updateLichLamViec']);
+    Route::post('/lich-lam-viec/delete', [LichLamViecController::class, 'deleteLichLamViec']);
+    Route::post('/lich-lam-viec/kiem-tra-trung-lich', [LichLamViecController::class, 'kiemTraTrungLich']);
+
+    // API mới cho ý tưởng tạo lịch hàng loạt và xem trạng thái
+    Route::post('/lich-lam-viec/create-hang-loat', [LichLamViecController::class, 'createLichLamViecHangLoat']);
+    Route::post('/lich-lam-viec/get-with-trang-thai', [LichLamViecController::class, 'getLichLamViecWithTrangThai']);
 
 
     // Quản lý bác sĩ
