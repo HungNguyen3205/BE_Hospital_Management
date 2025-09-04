@@ -18,7 +18,7 @@ class CreateLichHenRequest extends FormRequest
             'id_bac_si' => 'required|exists:bac_sis,id',
             'ngay_hen' => 'required|date',
             'gio_hen' => ['required','regex:/^\d{2}:\d{2}(:\d{2})?$/'],
-            'ly_do' => 'required|string|max:500',
+            'ly_do_kham' => 'required|string|max:500',
         ];
     }
 
@@ -32,8 +32,8 @@ class CreateLichHenRequest extends FormRequest
             'ngay_hen.required' => 'Vui lòng chọn ngày hẹn',
             'gio_hen.required' => 'Vui lòng chọn giờ hẹn',
             'gio_hen.regex' => 'Giờ hẹn không hợp lệ (HH:mm hoặc HH:mm:ss)',
-            'ly_do.required' => 'Vui lòng nhập lý do khám',
-            'ly_do.max' => 'Lý do khám tối đa 500 ký tự',
+            'ly_do_kham.required' => 'Vui lòng nhập lý do khám',
+            'ly_do_kham.max' => 'Lý do khám tối đa 500 ký tự',
         ];
     }
 }

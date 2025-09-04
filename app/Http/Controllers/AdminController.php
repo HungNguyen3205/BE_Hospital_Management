@@ -273,6 +273,21 @@ class AdminController extends Controller
             ]);
         }
     }
-
+    public function checkTokenAdmin()
+    {
+        $user = Auth::guard('sanctum')->user();
+        if ($user && $user instanceof \App\Models\Admin) {
+            return response()->json([
+                'status' => true,
+                'ho_ten'    => $user->ho_ten,
+            ]);
+        }
+        else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Bạn cần đăng nhập hệ thống!',
+            ]);
+        }
+    }
 
 }

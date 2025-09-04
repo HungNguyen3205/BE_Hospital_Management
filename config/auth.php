@@ -24,6 +24,10 @@ return [
             'driver' => 'session',
             'provider' => 'bac_sis',
         ],
+        'benh_nhan' => [
+            'driver' => 'session',
+            'provider' => 'benh_nhan',
+        ],
     ],
 
     'providers' => [
@@ -38,6 +42,10 @@ return [
         'bac_sis' => [
             'driver' => 'eloquent',
             'model' => \App\Models\BacSi::class
+        ],
+        'benh_nhan' => [
+            'driver' => 'eloquent',
+            'model' => \App\Models\BenhNhan::class
         ],
         // 'users' => [
         //     'driver' => 'database',

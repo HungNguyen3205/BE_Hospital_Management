@@ -45,21 +45,44 @@ class LichLamViecController extends Controller
     public function getDataLichLamViec(Request $request)
     {
         $data = LichLamViec::join('bac_sis', 'lich_lam_viecs.id_bac_si', '=', 'bac_sis.id')
+            ->leftJoin('chi_tiet_dat_lichs', function ($join) {
+                $join->on('chi_tiet_dat_lichs.id_bac_si', '=', 'bac_sis.id')
+                    ->on(DB::raw('DATE(chi_tiet_dat_lichs.thoi_gian_bat_dau)'), '=', 'lich_lam_viecs.ngay_lam_viec')
+                    ->on('chi_tiet_dat_lichs.thoi_gian_bat_dau', '<', 'lich_lam_viecs.thoi_gian_ket_thuc')
+                    ->on('chi_tiet_dat_lichs.thoi_gian_ket_thuc', '>', 'lich_lam_viecs.thoi_gian_bat_dau');
+            })
+            ->leftJoin('phieu_dat_lichs', 'chi_tiet_dat_lichs.id_phieu_dat_lich', '=', 'phieu_dat_lichs.id')
+            ->leftJoin('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
             ->select(
-                'lich_lam_viecs.*',
+                'lich_lam_viecs.ngay_lam_viec',
+                'lich_lam_viecs.thoi_gian_bat_dau',
+                'lich_lam_viecs.thoi_gian_ket_thuc',
+                'bac_sis.ho_ten as ten_bac_si',
+                'bac_sis.chuc_danh',
+                'bac_sis.so_dien_thoai as so_dien_thoai_bac_si',
+                DB::raw('SUM(CASE WHEN phieu_dat_lichs.tinh_trang = 1 THEN 1 ELSE 0 END) as so_lich_xac_nhan'),
+                DB::raw('GROUP_CONCAT(DISTINCT benh_nhans.ho_ten SEPARATOR ", ") as ten_benh_nhan'),
+                DB::raw('GROUP_CONCAT(DISTINCT benh_nhans.so_dien_thoai SEPARATOR ", ") as so_dien_thoai_benh_nhan'),
+                DB::raw('CASE WHEN SUM(CASE WHEN phieu_dat_lichs.tinh_trang = 1 THEN 1 ELSE 0 END) > 0 THEN "Đã đặt Lịch" ELSE "Chưa đặt Lịch" END as tinh_trang')
+            )
+            ->groupBy(
+                'lich_lam_viecs.ngay_lam_viec',
+                'lich_lam_viecs.thoi_gian_bat_dau',
+                'lich_lam_viecs.thoi_gian_ket_thuc',
                 'bac_sis.ho_ten',
                 'bac_sis.chuc_danh',
+                'bac_sis.so_dien_thoai'
             )
             ->orderBy('lich_lam_viecs.ngay_lam_viec', 'desc')
             ->orderBy('lich_lam_viecs.thoi_gian_bat_dau')
             ->get();
-
         return response()->json([
             'status' => true,
             'message' => 'Lấy dữ liệu lịch làm việc của tất cả bác sĩ thành công',
             'data' => $data,
         ]);
     }
+
     public function timKiemLichLamViec(Request $request)
     {
         $noi_dung = $request->noi_dung;
@@ -96,9 +119,10 @@ class LichLamViecController extends Controller
     }
     public function createLichLamViec(Request $request)
     {
-        // Kiểm tra dữ liệu đầu vào
-        if (empty($request->id_bac_si) || empty($request->ngay_lam_viec) ||
-            empty($request->thoi_gian_bat_dau) || empty($request->thoi_gian_ket_thuc)) {
+        if (
+            empty($request->id_bac_si) || empty($request->ngay_lam_viec) ||
+            empty($request->thoi_gian_bat_dau) || empty($request->thoi_gian_ket_thuc)
+        ) {
             return response()->json([
                 'status' => false,
                 'message' => 'Thiếu thông tin bắt buộc'
@@ -199,7 +223,6 @@ class LichLamViecController extends Controller
                 'status' => true,
                 'message' => 'Tạo lịch làm việc thành công'
             ]);
-
         } catch (\Exception $e) {
             DB::rollback();
             return response()->json([
@@ -251,7 +274,6 @@ class LichLamViecController extends Controller
                 'status' => true,
                 'message' => 'Cập nhật lịch làm việc thành công'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -297,7 +319,6 @@ class LichLamViecController extends Controller
                 'status' => true,
                 'message' => 'Xóa lịch làm việc thành công'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -309,10 +330,10 @@ class LichLamViecController extends Controller
     {
         $query = LichLamViec::where('id_bac_si', $idBacSi)
             ->where('ngay_lam_viec', $ngayLamViec)
-            ->where(function($q) use ($thoiGianBatDau, $thoiGianKetThuc) {
-                $q->where(function($subQ) use ($thoiGianBatDau, $thoiGianKetThuc) {
+            ->where(function ($q) use ($thoiGianBatDau, $thoiGianKetThuc) {
+                $q->where(function ($subQ) use ($thoiGianBatDau, $thoiGianKetThuc) {
                     $subQ->where('thoi_gian_bat_dau', '<', $thoiGianKetThuc)
-                          ->where('thoi_gian_ket_thuc', '>', $thoiGianBatDau);
+                        ->where('thoi_gian_ket_thuc', '>', $thoiGianBatDau);
                 });
             });
 
@@ -322,10 +343,10 @@ class LichLamViecController extends Controller
 
         $trungLichHen = ChiTietDatLich::where('id_bac_si', $idBacSi)
             ->whereDate('thoi_gian_bat_dau', $ngayLamViec)
-            ->where(function($q) use ($thoiGianBatDau, $thoiGianKetThuc) {
-                $q->where(function($subQ) use ($thoiGianBatDau, $thoiGianKetThuc) {
+            ->where(function ($q) use ($thoiGianBatDau, $thoiGianKetThuc) {
+                $q->where(function ($subQ) use ($thoiGianBatDau, $thoiGianKetThuc) {
                     $subQ->where('thoi_gian_bat_dau', '<', $thoiGianKetThuc)
-                          ->where('thoi_gian_ket_thuc', '>', $thoiGianBatDau);
+                        ->where('thoi_gian_ket_thuc', '>', $thoiGianBatDau);
                 });
             })
             ->exists();
@@ -370,11 +391,11 @@ class LichLamViecController extends Controller
                 // Kiểm tra xem bác sĩ đã có lịch làm việc trong ngày này chưa
                 $lichTrungLap = LichLamViec::where('id_bac_si', $idBacSi)
                     ->where('ngay_lam_viec', $currentDate->format('Y-m-d'))
-                    ->where(function($query) use ($thoiGianBatDau, $thoiGianKetThuc) {
-                        $query->where(function($q) use ($thoiGianBatDau, $thoiGianKetThuc) {
+                    ->where(function ($query) use ($thoiGianBatDau, $thoiGianKetThuc) {
+                        $query->where(function ($q) use ($thoiGianBatDau, $thoiGianKetThuc) {
                             // Kiểm tra xem thời gian có bị chồng lấp không
                             $q->where('thoi_gian_bat_dau', '<', $thoiGianKetThuc)
-                              ->where('thoi_gian_ket_thuc', '>', $thoiGianBatDau);
+                                ->where('thoi_gian_ket_thuc', '>', $thoiGianBatDau);
                         });
                     })
                     ->exists();
@@ -429,25 +450,25 @@ class LichLamViecController extends Controller
         $denNgay = $request->den_ngay;
 
         $data = LichLamViec::select([
-                'lich_lam_viecs.id',
-                'lich_lam_viecs.ngay_lam_viec',
-                'lich_lam_viecs.thoi_gian_bat_dau',
-                'lich_lam_viecs.thoi_gian_ket_thuc',
-                'bac_sis.ho_ten as ten_bac_si',
-                DB::raw('COUNT(chi_tiet_dat_lichs.id) as so_lich_hen'),
-                DB::raw('CASE
+            'lich_lam_viecs.id',
+            'lich_lam_viecs.ngay_lam_viec',
+            'lich_lam_viecs.thoi_gian_bat_dau',
+            'lich_lam_viecs.thoi_gian_ket_thuc',
+            'bac_sis.ho_ten as ten_bac_si',
+            DB::raw('COUNT(chi_tiet_dat_lichs.id) as so_lich_hen'),
+            DB::raw('CASE
                     WHEN COUNT(chi_tiet_dat_lichs.id) = 0 THEN "AVAILABLE"
                     WHEN COUNT(chi_tiet_dat_lichs.id) > 0 THEN "BUSY"
                     ELSE "AVAILABLE"
                 END as trang_thai')
-            ])
+        ])
             ->join('bac_sis', 'lich_lam_viecs.id_bac_si', '=', 'bac_sis.id')
-            ->leftJoin('chi_tiet_dat_lichs', function($join) {
+            ->leftJoin('chi_tiet_dat_lichs', function ($join) {
                 $join->on('chi_tiet_dat_lichs.id_bac_si', '=', 'lich_lam_viecs.id_bac_si')
-                     ->on(DB::raw('DATE(chi_tiet_dat_lichs.thoi_gian_bat_dau)'), '=', 'lich_lam_viecs.ngay_lam_viec')
-                     ->on(DB::raw('chi_tiet_dat_lichs.thoi_gian_bat_dau'), '>=', 'lich_lam_viecs.thoi_gian_bat_dau')
-                     ->on(DB::raw('chi_tiet_dat_lichs.thoi_gian_bat_dau'), '<', 'lich_lam_viecs.thoi_gian_ket_thuc')
-                     ->where('chi_tiet_dat_lichs.thoi_gian_bat_dau', '>=', now()); // Chỉ lấy lịch hẹn trong tương lai
+                    ->on(DB::raw('DATE(chi_tiet_dat_lichs.thoi_gian_bat_dau)'), '=', 'lich_lam_viecs.ngay_lam_viec')
+                    ->on(DB::raw('chi_tiet_dat_lichs.thoi_gian_bat_dau'), '>=', 'lich_lam_viecs.thoi_gian_bat_dau')
+                    ->on(DB::raw('chi_tiet_dat_lichs.thoi_gian_bat_dau'), '<', 'lich_lam_viecs.thoi_gian_ket_thuc')
+                    ->where('chi_tiet_dat_lichs.thoi_gian_bat_dau', '>=', now()); // Chỉ lấy lịch hẹn trong tương lai
             })
             ->where('lich_lam_viecs.id_bac_si', $idBacSi)
             ->whereBetween('lich_lam_viecs.ngay_lam_viec', [$tuNgay, $denNgay])
@@ -460,13 +481,13 @@ class LichLamViecController extends Controller
         foreach ($data as $lich) {
             if ($lich->so_lich_hen > 0) {
                 $lich->chi_tiet_lich_hen = ChiTietDatLich::select([
-                        'chi_tiet_dat_lichs.id',
-                        'chi_tiet_dat_lichs.thoi_gian_bat_dau',
-                        'chi_tiet_dat_lichs.thoi_gian_ket_thuc',
-                        'benh_nhans.ho_ten as ten_benh_nhan',
-                        'phieu_dat_lichs.ly_do_kham',
-                        'phieu_dat_lichs.tinh_trang'
-                    ])
+                    'chi_tiet_dat_lichs.id',
+                    'chi_tiet_dat_lichs.thoi_gian_bat_dau',
+                    'chi_tiet_dat_lichs.thoi_gian_ket_thuc',
+                    'benh_nhans.ho_ten as ten_benh_nhan',
+                    'phieu_dat_lichs.ly_do_kham',
+                    'phieu_dat_lichs.tinh_trang'
+                ])
                     ->join('phieu_dat_lichs', 'chi_tiet_dat_lichs.id_phieu_dat_lich', '=', 'phieu_dat_lichs.id')
                     ->join('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
                     ->where('chi_tiet_dat_lichs.id_bac_si', $idBacSi)
