@@ -96,8 +96,8 @@ class LichHenController extends Controller
         $idBacSi = $request->id_bac_si;
         $ngayHen = $request->ngay_hen;
         $gioHen = $request->gio_hen;
-        $lyDo = $request->ly_do;
-
+        $lyDoKham = $request->ly_do_kham;
+        
         $gioHopLe = strlen($gioHen) === 5 ? ($gioHen . ':00') : $gioHen;
         $thoiGianHen = $ngayHen . ' ' . $gioHopLe;
         $lichLamViec = LichLamViec::where('id_bac_si', $idBacSi)
@@ -123,7 +123,7 @@ class LichHenController extends Controller
         } else {
             $phieuDatLich = PhieuDatLich::create([
                 'id_benh_nhan' => $idBenhNhan,
-                'ly_do_kham' => $lyDo,
+                'ly_do_kham' => $lyDoKham,
                 'ngay_dat_hen' => $ngayHen,
                 'tinh_trang' => PhieuDatLich::TINH_TRANG_CHO_XAC_NHAN
             ]);

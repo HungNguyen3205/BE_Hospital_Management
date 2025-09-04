@@ -282,12 +282,184 @@ class BacSiController extends Controller
                 'status' => true,
                 'message' => 'Đăng nhập thành công',
                 'token' => $bacSi->createToken('token_bac_si')->plainTextToken,
-                'data'  =>  $bacSi
             ]);
         } else {
             return response()->json([
                 'status' => false,
                 'message' => 'Tài khoản hoặc mật khẩu không đúng'
+            ]);
+        }
+    }
+    // Quản Lý Bệnh Nhân
+    public function getDataBenhNhan()
+    {
+        $bacSi = Auth::guard('sanctum')->user();
+        if (!$bacSi) {
+            return response()->json([
+                'status' => false,
+                'message' => 'không tìm thấy bác sĩ',
+            ]);
+        } else {
+            $data = BenhNhan::join('phieu_dat_lichs', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
+                ->join('chi_tiet_dat_lichs', 'chi_tiet_dat_lichs.id_phieu_dat_lich', '=', 'phieu_dat_lichs.id')
+                ->where('chi_tiet_dat_lichs.id_bac_si', $bacSi->id)
+                ->select(
+                    'benh_nhans.id',
+                    'benh_nhans.ho_ten',
+                    'benh_nhans.email',
+                    'benh_nhans.so_dien_thoai',
+                    'benh_nhans.ngay_sinh',
+                    'benh_nhans.gioi_tinh',
+                    'benh_nhans.dia_chi',
+                    'phieu_dat_lichs.ly_do_kham',
+                    'phieu_dat_lichs.ngay_dat_hen',
+                    'phieu_dat_lichs.tinh_trang',
+                    'chi_tiet_dat_lichs.chuan_doan',
+                    'chi_tiet_dat_lichs.ghi_chu',
+                    'chi_tiet_dat_lichs.nhan_xet',
+                    'chi_tiet_dat_lichs.don_thuoc',
+                )
+                ->orderBy('benh_nhans.id', 'desc')
+                ->groupBy(
+                    'benh_nhans.id',
+                    'benh_nhans.ho_ten',
+                    'benh_nhans.email',
+                    'benh_nhans.so_dien_thoai',
+                    'benh_nhans.ngay_sinh',
+                    'benh_nhans.gioi_tinh',
+                    'benh_nhans.dia_chi',
+                    'phieu_dat_lichs.ly_do_kham',
+                    'phieu_dat_lichs.tinh_trang',
+                    'phieu_dat_lichs.ngay_dat_hen',
+                    'chi_tiet_dat_lichs.chuan_doan',
+                    'chi_tiet_dat_lichs.ghi_chu',
+                    'chi_tiet_dat_lichs.nhan_xet',
+                    'chi_tiet_dat_lichs.don_thuoc',
+                )
+                ->get();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Lấy dữ liệu bệnh nhân thành công',
+                'data' => $data
+            ]);
+        }
+    }
+
+    // Lấy lịch sử khám bệnh của bệnh nhân
+    public function getLichSuKhamBenh(Request $request)
+    {
+        $bacSi = Auth::guard('sanctum')->user();
+        if (!$bacSi) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy bác sĩ',
+            ]);
+        }
+        if (!$request->id_benh_nhan) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Thiếu thông tin bệnh nhân',
+            ]);
+        }
+        $benhNhan = BenhNhan::where('id', $request->id_benh_nhan)->first();
+        $data = ChiTietDatLich::join('phieu_dat_lichs', 'chi_tiet_dat_lichs.id_phieu_dat_lich', '=', 'phieu_dat_lichs.id')
+            ->join('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
+            ->where('chi_tiet_dat_lichs.id_bac_si', $bacSi->id)
+            ->where('benh_nhans.id', $request->id_benh_nhan)
+            ->select(
+                'chi_tiet_dat_lichs.id',
+                'phieu_dat_lichs.ngay_dat_hen',
+                'phieu_dat_lichs.tinh_trang',
+                'phieu_dat_lichs.ly_do_kham',
+                'chi_tiet_dat_lichs.chuan_doan',
+                'chi_tiet_dat_lichs.don_thuoc',
+                'chi_tiet_dat_lichs.ghi_chu',
+            )
+            ->orderBy('phieu_dat_lichs.ngay_dat_hen', 'desc')
+            ->get();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Lấy lịch sử khám bệnh thành công',
+            'data' => $data,
+            'benh_nhan' => $benhNhan
+        ]);
+    }
+    public function timKiemBenhNhan(Request $request)
+    {
+        $bacSi = Auth::guard('sanctum')->user();
+        if (!$bacSi) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy bác sĩ',
+            ]);
+        }
+
+        $timKiem = trim($request->noi_dung_tim);
+        $data = BenhNhan::join('phieu_dat_lichs', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
+            ->join('chi_tiet_dat_lichs', 'chi_tiet_dat_lichs.id_phieu_dat_lich', '=', 'phieu_dat_lichs.id')
+            ->where('chi_tiet_dat_lichs.id_bac_si', $bacSi->id)
+            ->where(function ($query) use ($timKiem) {
+                $query->where('benh_nhans.ho_ten', 'like', '%' . $timKiem . '%')
+                    ->orWhere('benh_nhans.email', 'like', '%' . $timKiem . '%')
+                    ->orWhere('benh_nhans.so_dien_thoai', 'like', '%' . $timKiem . '%');
+            })
+            ->select(
+                'benh_nhans.id',
+                'benh_nhans.ho_ten',
+                'benh_nhans.email',
+                'benh_nhans.so_dien_thoai',
+                'benh_nhans.ngay_sinh',
+                'benh_nhans.gioi_tinh',
+                'benh_nhans.dia_chi',
+                'phieu_dat_lichs.ly_do_kham',
+                'phieu_dat_lichs.ngay_dat_hen',
+                'phieu_dat_lichs.tinh_trang',
+                'chi_tiet_dat_lichs.chuan_doan',
+                'chi_tiet_dat_lichs.ghi_chu',
+                'chi_tiet_dat_lichs.nhan_xet',
+                'chi_tiet_dat_lichs.don_thuoc',
+            )
+            ->orderBy('benh_nhans.id', 'desc')
+            ->groupBy(
+                'benh_nhans.id',
+                'benh_nhans.ho_ten',
+                'benh_nhans.email',
+                'benh_nhans.so_dien_thoai',
+                'benh_nhans.ngay_sinh',
+                'benh_nhans.gioi_tinh',
+                'benh_nhans.dia_chi',
+                'phieu_dat_lichs.ly_do_kham',
+                'phieu_dat_lichs.tinh_trang',
+                'phieu_dat_lichs.ngay_dat_hen',
+                'chi_tiet_dat_lichs.chuan_doan',
+                'chi_tiet_dat_lichs.ghi_chu',
+                'chi_tiet_dat_lichs.nhan_xet',
+                'chi_tiet_dat_lichs.don_thuoc',
+            )
+            ->get();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Tìm kiếm bệnh nhân thành công',
+            'data' => $data
+        ]);
+    }
+
+    public function checkTokenBacSi()
+    {
+        $user = Auth::guard('sanctum')->user();
+        if ($user && $user instanceof \App\Models\BacSi) {
+            return response()->json([
+                'status' => true,
+                'ho_ten'    => $user->ho_ten,
+                'chuc_danh' => $user->chuc_danh,
+            ]);
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Bạn cần đăng nhập hệ thống!',
             ]);
         }
     }

@@ -23,6 +23,8 @@ use Illuminate\Support\Facades\Route;
 Route::group(['prefix' => 'admin'], function () {
     //admin đăng nhập
     Route::post('/login', [AdminController::class, 'loginAdmin']);
+    // check token admin
+    Route::get('/check-token', [AdminController::class, 'checkTokenAdmin']);
     // Profile
     Route::get('profile/data', [AdminController::class, 'getProfile']);
     // CHỨC VỤ
@@ -132,9 +134,15 @@ Route::group(['prefix' => 'admin'], function () {
 
 });
 // API BAC SI
-Route::group(['prefix' => 'bac-si'], function () {
+Route::group(['prefix' => '/bac-si'], function () {
     // Login
     Route::post('/login', [BacSiController::class, 'loginBacSi']);
+    // check token  bác sĩ
+    Route::get('/check-token', [BacSiController::class, 'checkTokenBacSi']);
+    // Quản Lý Bệnh Nhân
+    Route::get('/benh-nhan/data', [BacSiController::class, 'getDataBenhNhan'])->middleware('BacSiMiddleware');
+    Route::post('/benh-nhan/lich-su-kham', [BacSiController::class, 'getLichSuKhamBenh'])->middleware('BacSiMiddleware');
+    Route::post('/benh-nhan/tim-kiem', [BacSiController::class, 'timKiemBenhNhan'])->middleware('BacSiMiddleware');
 
 
 
