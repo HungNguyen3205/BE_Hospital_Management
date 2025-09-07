@@ -23,17 +23,104 @@ use App\Models\PhongKham;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class BenhNhanController extends Controller
 {
     public function getProfile()
     {
-        $benhNhan = $this->isBenhNhan();
+        $user = Auth::guard('sanctum')->user();
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy thông tin người dùng'
+            ], 401);
+        }
+
+        $data = BenhNhan::where('id', $user->id)->first();
         return response()->json([
             'status' => true,
-            'data' => $benhNhan->makeHidden('password')
+            'message' => 'Lấy dữ liệu profile thành công',
+            'data' => $data
         ]);
+    }
+    public function updateProfile(UpdateProfileBenhNhanRequest $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy thông tin người dùng'
+            ], 401);
+        }
+
+        BenhNhan::find($user->id)->update([
+            'ho_ten' => $request->ho_ten,
+            'email' => $request->email,
+            'so_dien_thoai' => $request->so_dien_thoai,
+            'ngay_sinh' => $request->ngay_sinh,
+            'gioi_tinh' => $request->gioi_tinh,
+            'dia_chi' => $request->dia_chi,
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Cập nhật profile thành công'
+        ]);
+    }
+    public function updateProfileAvatar(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy thông tin người dùng'
+            ], 401);
+        }
+
+        $data = $request->all();
+        $file = $data['hinh_anh'];
+        $file_extention = $file->getClientOriginalExtension();
+        $file_name = \Illuminate\Support\Str::slug($user->ho_ten) . "." . $file_extention;
+        $cho_luu = "BenhNhanAVT\\" . $file_name;
+        $file->move("BenhNhanAVT", $file_name);
+        $hinh_anh = "http://127.0.0.1:8000/" . $cho_luu;
+        BenhNhan::find($user->id)->update([
+            'hinh_anh' => $hinh_anh
+        ]);
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Cập nhật avatar thành công',
+            'hinh_anh' => $hinh_anh
+        ]);
+    }
+    public function changePassword(ChangePasswordBenhNhanRequest $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy thông tin người dùng'
+            ], 401);
+        }
+
+        if (Hash::check($request->password, $user->password)) {
+            BenhNhan::find($user->id)->update([
+                'password' => Hash::make($request->new_password)
+            ]);
+            return response()->json([
+                'status' => true,
+                'message' => 'Đã đổi mật khẩu thành công',
+            ]);
+        }
+        else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Mật khẩu cũ không đúng',
+            ]);
+        }
     }
     // Quản lý bệnh nhân
     public function getDataBenhNhan()
@@ -111,7 +198,7 @@ class BenhNhanController extends Controller
             'message' => 'Đã cập nhật trạng thái bệnh nhân ' . $request->ho_ten . ' thành công',
         ]);
     }
-    
+
     public function lichSuKhamBenhById(Request $request, $id)
     {
         $benhNhan = BenhNhan::where('id', $id)->first();
@@ -122,7 +209,7 @@ class BenhNhanController extends Controller
                 'message' => 'Không tìm thấy bệnh nhân'
             ], 404);
         }
-        $lichSuKham = \DB::table('benh_nhans')
+        $lichSuKham = DB::table('benh_nhans')
             ->join('phieu_dat_lichs', 'benh_nhans.id', '=', 'phieu_dat_lichs.id_benh_nhan')
             ->join('chi_tiet_dat_lichs', 'phieu_dat_lichs.id', '=', 'chi_tiet_dat_lichs.id_phieu_dat_lich')
             ->join('bac_sis', 'chi_tiet_dat_lichs.id_bac_si', '=', 'bac_sis.id')
@@ -188,5 +275,59 @@ class BenhNhanController extends Controller
             'status'    => true,
             'message' => 'Đăng ký thành công. Vui lòng kiểm tra email để kích hoạt tài khoản',
         ]);
+    }
+    public function loginBenhNhan(Request $request)
+    {
+        $check = Auth::guard('benh_nhan')->attempt([
+            'email'     => $request->email,
+            'password'  => $request->password
+        ]);
+        if ($check) {
+            $benhNhan = Auth::guard('benh_nhan')->user();
+            return response()->json([
+                'status' => true,
+                'message' => 'Đăng nhập thành công',
+                'token' => $benhNhan->createToken('token_benh_nhan')->plainTextToken,
+            ]);
+        }
+        else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Tài khoản hoặc mật khẩu không đúng',
+            ]);
+        }
+    }
+    public function logoutBenhNhan()
+    {
+        $user = Auth::guard('sanctum')->user();
+        if ($user && $user->currentAccessToken()) {
+            DB::table('personal_access_tokens')
+                ->where('id', $user->currentAccessToken()->id)
+                ->delete();
+            return response()->json([
+                'status'  => true,
+                'message' => "Đăng xuất thành công",
+            ]);
+        } else {
+            return response()->json([
+                'status'  => false,
+                'message' => "Có lỗi xảy ra",
+            ]);
+        }
+    }
+    public function checkTokenBenhNhan()
+    {
+        $user = Auth::guard('benh_nhan')->user();
+        if ($user && $user instanceof \App\Models\BenhNhan) {
+            return response()->json([
+                'status' => true,
+                'ho_ten'    => $user->ho_ten,
+            ]);
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Bạn cần đăng nhập hệ thống!',
+            ]);
+        }
     }
 }

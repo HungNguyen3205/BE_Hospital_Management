@@ -20,13 +20,15 @@ use Illuminate\Support\Facades\Route;
 
 
 // API ADMIN
-Route::group(['prefix' => 'admin'], function () {
-    //admin đăng nhập
-    Route::post('/login', [AdminController::class, 'loginAdmin']);
+Route::post('admin/login', [AdminController::class, 'loginAdmin']);
+Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function () {
     // check token admin
     Route::get('/check-token', [AdminController::class, 'checkTokenAdmin']);
     // Profile
     Route::get('profile/data', [AdminController::class, 'getProfile']);
+    Route::post('profile/update', [AdminController::class, 'updateProfile']);
+    Route::post('profile/update-avatar', [AdminController::class, 'updateProfileAvatar']);
+    Route::post('profile/change-password', [AdminController::class, 'changePassword']);
     // CHỨC VỤ
     Route::get('/chuc-vu/data', [ChucVuController::class, 'getData']);
     Route::post('/chuc-vu/create', [ChucVuController::class, 'store']);
@@ -134,29 +136,42 @@ Route::group(['prefix' => 'admin'], function () {
 
 });
 // API BAC SI
-Route::group(['prefix' => '/bac-si'], function () {
-    // Login
-    Route::post('/login', [BacSiController::class, 'loginBacSi']);
+Route::post('bac-si/login', [BacSiController::class, 'loginBacSi']);
+Route::group(['prefix' => '/bac-si','middleware' => 'BacSiMiddleware'], function () {
     // check token  bác sĩ
     Route::get('/check-token', [BacSiController::class, 'checkTokenBacSi']);
     // Quản Lý Bệnh Nhân
-    Route::get('/benh-nhan/data', [BacSiController::class, 'getDataBenhNhan'])->middleware('BacSiMiddleware');
-    Route::post('/benh-nhan/lich-su-kham', [BacSiController::class, 'getLichSuKhamBenh'])->middleware('BacSiMiddleware');
-    Route::post('/benh-nhan/tim-kiem', [BacSiController::class, 'timKiemBenhNhan'])->middleware('BacSiMiddleware');
+    Route::get('/benh-nhan/data', [BacSiController::class, 'getDataBenhNhan']);
+    Route::post('/benh-nhan/lich-su-kham', [BacSiController::class, 'getLichSuKhamBenh']);
+    Route::post('/benh-nhan/tim-kiem', [BacSiController::class, 'timKiemBenhNhan']);
 
 
+    Route::get('/profile/data', [BacSiController::class, 'getProfile']);
+    Route::post('/profile/update', [BacSiController::class, 'updateProfile']);
+    Route::post('/profile/update-avatar', [BacSiController::class, 'updateProfileAvatar']);
+    Route::post('/profile/change-password', [BacSiController::class, 'changePassword']);
 
+    // quản lý lịch hẹn
+    Route::get('/lich-hen/data', [BacSiController::class, 'getDataLichHenBenhNhan']);
+    // lấy danh sách phòng khám
+    Route::get('/phong-kham/data', [BacSiController::class, 'getDataPhongKhamBacSi']);
+    // lấy danh sách chuyên khoa
+    Route::get('/chuyen-khoa/data', [BacSiController::class, 'getDataChuyenKhoaBacSi']);
 
 });
 
 
 // API BENH NHAN
-Route::group(['prefix' => 'benh-nhan'], function () {
+Route::post('benh-nhan/login', [BenhNhanController::class, 'loginBenhNhan']);
+Route::group(['prefix' => '/benh-nhan','middleware' => 'BenhNhanMiddleware'], function () {
+    // Logout và check token
+    Route::post('logout', [BenhNhanController::class, 'logoutBenhNhan']);
+    Route::get('/check-token', [BenhNhanController::class, 'checkTokenBenhNhan']);
     // Profile
     Route::get('profile/data', [BenhNhanController::class, 'getProfile']);
-
-
-
+    Route::post('profile/update', [BenhNhanController::class, 'updateProfile']);
+    Route::post('profile/update-avatar', [BenhNhanController::class, 'updateProfileAvatar']);
+    Route::post('profile/change-password', [BenhNhanController::class, 'changePassword']);
 });
 
 // API CLIENT

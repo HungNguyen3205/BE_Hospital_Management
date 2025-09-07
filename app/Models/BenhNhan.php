@@ -17,6 +17,7 @@ class BenhNhan extends Authenticatable
         'ho_ten',
         'email',
         'password',
+        'hinh_anh',
         'so_dien_thoai',
         'ngay_sinh',
         'gioi_tinh',

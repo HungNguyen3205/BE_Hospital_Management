@@ -10,7 +10,7 @@ use Illuminate\Notifications\Notifiable;
 class Admin extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
-    
+
     protected $table = 'admins';
 
     protected $fillable = [
@@ -18,6 +18,7 @@ class Admin extends Authenticatable
         'email',
         'password',
         'so_dien_thoai',
+        'hinh_anh',
         'tinh_trang',
         'id_chuc_vu',
         'is_master',

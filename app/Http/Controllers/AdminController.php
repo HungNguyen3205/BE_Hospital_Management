@@ -23,7 +23,10 @@ use App\Http\Requests\ChangeStatusBacSiRequest;
 use App\Http\Requests\ChangeStatusNhanVienRequest;
 use App\Http\Requests\CreateHoSoBenhAnRequest;
 use App\Http\Requests\DeleteNhanVienRequest;
+use App\Http\Requests\Admin\AdminUpdateProfileRequest;
+use App\Http\Requests\Admin\AdminChangePassWordRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -170,12 +173,81 @@ class AdminController extends Controller
     // Profile
     public function getProfile()
     {
-        $user = $this->isAdmin();
+        $user = Auth::guard('sanctum')->user();
+        if ($user && $user instanceof \App\Models\Admin) {
+            $data = Admin::join('chuc_vus', 'admins.id_chuc_vu', 'chuc_vus.id')
+                        ->where('admins.id', $user->id)
+                        ->select('admins.*', 'chuc_vus.ten_chuc_vu')
+                        ->first();
+            return response()->json([
+                'status' => true,
+                'message' => 'Lấy dữ liệu profile thành công',
+                'data' => $data
+            ]);
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Bạn cần đăng nhập hệ thống!',
+            ]);
+        }
+    }
+    public function updateProfile(AdminUpdateProfileRequest $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        Admin::find($user->id)->update([
+            'ho_ten' => $request->ho_ten,
+            'email' => $request->email,
+            'so_dien_thoai' => $request->so_dien_thoai,
+            'hinh_anh' => $request->hinh_anh,
+        ]);
+
         return response()->json([
             'status' => true,
-            'data' => $user->makeHidden('password')
+            'message' => 'Đã cập nhật profile thành công',
         ]);
     }
+
+    public function updateProfileAvatar(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        $data = $request->all();
+        $file = $data['hinh_anh'];
+        $file_extention = $file->getClientOriginalExtension();
+        $file_name = \Illuminate\Support\Str::slug($user->ho_ten) . "." . $file_extention;
+        $cho_luu = "AdminAVT\\" . $file_name;
+        $file->move("AdminAVT", $file_name);
+        $hinh_anh = "http://127.0.0.1:8000/" . $cho_luu;
+        Admin::find($user->id)->update([
+            'hinh_anh' => $hinh_anh
+        ]);
+        return response()->json([
+            'status' => true,
+            'message' => 'Đã đổi ảnh đại diện thành công',
+        ]);
+    }
+    public function changePassword(AdminChangePassWordRequest $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        if (Hash::check($request->password, $user->password)) {
+        Admin::find($user->id)->update([
+                'password' => Hash::make($request->new_password)
+            ]);
+            return response()->json([
+                'status' => true,
+                'message' => 'Đã đổi mật khẩu thành công',
+            ]);
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Mật khẩu cũ không đúng',
+            ]);
+        }
+    }
+
+
+
+
+
     // Quản lý tài khoản admin
     public function getDataNhanVien()
     {
