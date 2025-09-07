@@ -10,7 +10,8 @@ use App\Http\Requests\BacSi\ThemLichLamViecRequest;
 use App\Http\Requests\BacSi\ThemMoiLichCaNhanRequest;
 use App\Http\Requests\BacSi\XoaLichLamViecRequest;
 use App\Http\Requests\BacSi\UpdateProfileRequest;
-use App\Http\Requests\BacSi\ChangePasswordRequest;
+use App\Http\Requests\BacSi\ChangePasswordBacSiRequest;
+use App\Http\Requests\BacSi\UpdateProfileBacSiRequest;
 use App\Http\Requests\ChangeStatusBacSiRequest;
 use App\Http\Requests\CreateBacSiRequest;
 use App\Http\Requests\DeleteBacSiRequest;
@@ -23,6 +24,7 @@ use App\Models\ChiTietDatLich;
 use App\Models\BenhNhan;
 use App\Models\ChuyenKhoa;
 use App\Models\PhongKham;
+use App\Models\PhieuDatLich;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -462,5 +464,226 @@ class BacSiController extends Controller
                 'message' => 'Bạn cần đăng nhập hệ thống!',
             ]);
         }
+    }
+
+    // quản lý profile
+    public function getProfile()
+    {
+        $bacSi = Auth::guard('sanctum')->user();
+        $data = BacSi::join('phong_khams', 'bac_sis.id_phong_kham', '=', 'phong_khams.id')
+                    ->join('bac_si_chuyen_nganhs', 'bac_sis.id', '=', 'bac_si_chuyen_nganhs.id_bac_si')
+                    ->join('chuyen_khoas', 'bac_si_chuyen_nganhs.id_chuyen_khoa', '=', 'chuyen_khoas.id')
+                    ->where('bac_sis.id', $bacSi->id)
+                    ->select(
+                        'bac_sis.id',
+                        'bac_sis.ho_ten',
+                        'bac_sis.email',
+                        'bac_sis.so_dien_thoai',
+                        'bac_sis.ngay_sinh',
+                        'bac_sis.gioi_tinh',
+                        'bac_sis.chuc_danh',
+                        'bac_sis.so_nam_kinh_nghiem',
+                        'bac_sis.mo_ta',
+                        'bac_sis.kinh_nghiem_lam_viec',
+                        'bac_sis.qua_trinh_dao_tao',
+                        'bac_sis.chung_chi',
+                        'bac_sis.thanh_tuu',
+                        'bac_sis.thanh_vien_to_chuc',
+                        'bac_sis.tinh_trang',
+                        'bac_sis.hinh_anh',
+                        'bac_sis.id_phong_kham',
+                        'phong_khams.ten_phong_kham',
+                        DB::raw("GROUP_CONCAT(chuyen_khoas.ten_chuyen_khoa SEPARATOR ', ') as list_chuyen_khoa")
+                    )
+                    ->groupBy(
+                        'bac_sis.id',
+                        'bac_sis.ho_ten',
+                        'bac_sis.email',
+                        'bac_sis.so_dien_thoai',
+                        'bac_sis.ngay_sinh',
+                        'bac_sis.gioi_tinh',
+                        'bac_sis.chuc_danh',
+                        'bac_sis.so_nam_kinh_nghiem',
+                        'bac_sis.mo_ta',
+                        'bac_sis.kinh_nghiem_lam_viec',
+                        'bac_sis.qua_trinh_dao_tao',
+                        'bac_sis.chung_chi',
+                        'bac_sis.thanh_tuu',
+                        'bac_sis.thanh_vien_to_chuc',
+                        'bac_sis.tinh_trang',
+                        'bac_sis.hinh_anh',
+                        'bac_sis.id_phong_kham',
+                        'phong_khams.ten_phong_kham'
+                    )
+                    ->first();
+        return response()->json([
+            'status' => true,
+            'message' => 'Lấy thông tin profile thành công',
+            'data' => $data,
+        ]);
+    }
+    public function updateProfile(UpdateProfileBacSiRequest $request)
+    {
+        $bacSi = Auth::guard('sanctum')->user();
+        BacSi::find($bacSi->id)->update([
+            'ho_ten'                => $request->ho_ten,
+            'email'                 => $request->email,
+            'so_dien_thoai'         => $request->so_dien_thoai,
+            'ngay_sinh'             => $request->ngay_sinh,
+            'gioi_tinh'             => $request->gioi_tinh,
+            'id_phong_kham'         => $request->id_phong_kham,
+            'chuc_danh'             => $request->chuc_danh,
+            'so_nam_kinh_nghiem'    => $request->so_nam_kinh_nghiem,
+            'mo_ta'                 => $request->mo_ta,
+            'kinh_nghiem_lam_viec'  => $request->kinh_nghiem_lam_viec,
+            'qua_trinh_dao_tao'     => $request->qua_trinh_dao_tao,
+            'chung_chi'             => $request->chung_chi,
+            'thanh_tuu'             => $request->thanh_tuu,
+            'thanh_vien_to_chuc'    => $request->thanh_vien_to_chuc,
+            'hinh_anh'              => $request->hinh_anh,
+        ]);
+
+        if ($request->has('chuyen_khoa') && !empty($request->chuyen_khoa)) {
+            BacSiChuyenNganh::where('id_bac_si', $bacSi->id)->delete();
+            $items = [];
+            foreach ((array) $request->chuyen_khoa as $ck) {
+                if ($ck !== null && $ck !== '') {
+                    $items[] = [
+                        'id_bac_si' => (int) $bacSi->id,
+                        'id_chuyen_khoa' => (int) $ck,
+                    ];
+                }
+            }
+            if (!empty($items)) {
+                BacSiChuyenNganh::insert($items);
+            }
+        }
+
+        return response()->json([
+            'status'  => true,
+            'message' => 'Cập nhật thông tin cá nhân ' . $request->ho_ten . ' thành công'
+        ]);
+    }
+    public function changePassword(ChangePasswordBacSiRequest $request)
+    {
+        $user_login = Auth::guard('sanctum')->user();
+        $bacSi = BacSi::where('id', $user_login->id)->first();
+        if ($bacSi) {
+            if (Hash::check($request->password, $bacSi->password)) {
+                if (Hash::check($request->new_password, $bacSi->password)) {
+                    return response()->json([
+                        'status'    => 0,
+                        'message'   => 'Mật khẩu mới phải khác mật khẩu hiện tại!',
+                    ]);
+                }
+                $bacSi->update([
+                    'password' => Hash::make($request->new_password)
+                ]);
+                return response()->json([
+                    'status'    => 1,
+                    'message'   => 'Đổi mật khẩu thành công!'
+                ]);
+            } else {
+                return response()->json([
+                    'status'    => 0,
+                    'message'   => 'Mật khẩu cũ không đúng!'
+                ]);
+            }
+        } else {
+            return response()->json([
+                'status'    => 0,
+                'message'   => 'Không tìm thấy bác sĩ!'
+            ]);
+        }
+    }
+    public function updateProfileAvatar(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        $data = $request->all();
+        $file = $data['hinh_anh'];
+        $file_extention = $file->getClientOriginalExtension();
+        $file_name = \Illuminate\Support\Str::slug($user->ho_ten) . "." . $file_extention;
+        $cho_luu = "BacSiAVT\\" . $file_name;
+        $file->move("BacSiAVT", $file_name);
+        $hinh_anh = "http://127.0.0.1:8000/" . $cho_luu;
+
+        BacSi::find($user->id)->update([
+            'hinh_anh' => $hinh_anh
+        ]);
+        return response()->json([
+            'status' => true,
+            'message' => 'Đã đổi ảnh đại diện thành công!'
+        ]);
+    }
+    public function getDataLichHenBenhNhan()
+    {
+        $bacSi = Auth::guard('sanctum')->user();
+
+        if (!$bacSi) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy bác sĩ',
+            ], 401);
+        }
+        $data = PhieuDatLich::join('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
+            ->join('chi_tiet_dat_lichs', 'phieu_dat_lichs.id', '=', 'chi_tiet_dat_lichs.id_phieu_dat_lich')
+            ->where('chi_tiet_dat_lichs.id_bac_si', $bacSi->id)
+            ->select(
+                'phieu_dat_lichs.id',
+                'phieu_dat_lichs.ngay_dat_hen',
+                'phieu_dat_lichs.ly_do_kham',
+                'phieu_dat_lichs.tinh_trang',
+                'phieu_dat_lichs.created_at',
+                'benh_nhans.id as id_benh_nhan',
+                'benh_nhans.ho_ten as ten_benh_nhan',
+                'benh_nhans.email as email_benh_nhan',
+                'benh_nhans.so_dien_thoai as sdt_benh_nhan',
+                'benh_nhans.ngay_sinh as ngay_sinh_benh_nhan',
+                'benh_nhans.gioi_tinh as gioi_tinh_benh_nhan',
+                'chi_tiet_dat_lichs.chuan_doan',
+                'chi_tiet_dat_lichs.ghi_chu',
+                'chi_tiet_dat_lichs.nhan_xet',
+                'chi_tiet_dat_lichs.don_thuoc'
+            )
+            ->orderBy('phieu_dat_lichs.ngay_dat_hen', 'desc')
+            ->get();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Lấy dữ liệu lịch hẹn thành công',
+            'data' => $data
+        ]);
+    }
+    public function getDataPhongKhamBacSi()
+    {
+        $bacSi = Auth::guard('sanctum')->user();
+        $data = PhongKham::all();
+        if (!$bacSi) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy bác sĩ',
+            ], 401);
+        }
+        return response()->json([
+            'status' => true,
+            'message' => 'Lấy dữ liệu phòng khám thành công',
+            'data' => $data
+        ]);
+    }
+    public function getDataChuyenKhoaBacSi()
+    {
+        $bacSi = Auth::guard('sanctum')->user();
+        $data = ChuyenKhoa::all();
+        if (!$bacSi) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy bác sĩ',
+            ], 401);
+        }
+        return response()->json([
+            'status' => true,
+            'message' => 'Lấy dữ liệu chuyên khoa thành công',
+            'data' => $data
+        ]);
     }
 }

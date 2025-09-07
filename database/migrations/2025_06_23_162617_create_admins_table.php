@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('email')->unique()->nullable();
             $table->string('password')->nullable();
             $table->string('so_dien_thoai')->nullable();
+            $table->string('hinh_anh')->nullable();
             $table->integer('tinh_trang')->default(1);
             $table->integer('id_chuc_vu');
             $table->integer('is_master')->default(0);

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('ho_ten');
             $table->string('email')->unique();
             $table->string('password');
+            $table->string('hinh_anh')->nullable();
             $table->string('so_dien_thoai')->nullable();
             $table->date('ngay_sinh')->nullable();
             $table->integer('gioi_tinh')->default(0)->comment('0: Nam, 1: Nu, 2: Khác');

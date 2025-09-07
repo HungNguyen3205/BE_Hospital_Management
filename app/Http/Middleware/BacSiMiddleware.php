@@ -11,8 +11,8 @@ class BacSiMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $tai_khoan_dang_dang_nhap   = Auth::guard('bac_si')->user() ?: Auth::guard('sanctum')->user();
-        if($tai_khoan_dang_dang_nhap && $tai_khoan_dang_dang_nhap instanceof \App\Models\BacSi) {
+        $user   = Auth::guard('bac_si')->user() ?: Auth::guard('sanctum')->user();
+        if($user && $user instanceof \App\Models\BacSi && $user->tinh_trang == 1) {
             return $next($request);
         } else {
             return response()->json([
