@@ -21,8 +21,9 @@ return new class extends Migration
             $table->date('ngay_sinh')->nullable();
             $table->integer('gioi_tinh')->default(0)->comment('0: Nam, 1: Nu, 2: Khác');
             $table->string('dia_chi')->nullable();
-            $table->string('hash_reset_password')->nullable();
-            $table->string('hash_active_account')->nullable();
+            $table->string('hash_reset')->nullable();
+            $table->string('hash_active')->nullable();
+            $table->integer('is_active')->default(0);
             $table->integer('is_block')->default(0);
             $table->integer('tinh_trang')->default(1);
             $table->timestamps();

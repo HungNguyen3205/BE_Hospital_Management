@@ -31,5 +31,9 @@ class BacSi extends Authenticatable
         'thanh_vien_to_chuc',
         'tinh_trang',
         'id_phong_kham',
+        'is_active',
+        'is_block',
+        'hash_reset',
+        'hash_active',
     ];
 }

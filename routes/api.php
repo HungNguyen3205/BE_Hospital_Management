@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Route;
 // API ADMIN
 Route::post('admin/login', [AdminController::class, 'loginAdmin']);
 Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function () {
+    // Logout
+    Route::post('logout', [AdminController::class, 'logoutAdmin']);
     // check token admin
     Route::get('/check-token', [AdminController::class, 'checkTokenAdmin']);
     // Profile
@@ -138,6 +140,8 @@ Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function (
 // API BAC SI
 Route::post('bac-si/login', [BacSiController::class, 'loginBacSi']);
 Route::group(['prefix' => '/bac-si','middleware' => 'BacSiMiddleware'], function () {
+    // Logout
+    Route::post('logout', [BacSiController::class, 'logoutBacSi']);
     // check token  bác sĩ
     Route::get('/check-token', [BacSiController::class, 'checkTokenBacSi']);
     // Quản Lý Bệnh Nhân
@@ -157,6 +161,9 @@ Route::group(['prefix' => '/bac-si','middleware' => 'BacSiMiddleware'], function
     Route::get('/phong-kham/data', [BacSiController::class, 'getDataPhongKhamBacSi']);
     // lấy danh sách chuyên khoa
     Route::get('/chuyen-khoa/data', [BacSiController::class, 'getDataChuyenKhoaBacSi']);
+
+    // lấy lịch làm cá nhân
+    Route::get('/lich-lam-viec/data', [BacSiController::class, 'getDataLichLamViecBacSi']);
 
 });
 

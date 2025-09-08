@@ -176,9 +176,9 @@ class AdminController extends Controller
         $user = Auth::guard('sanctum')->user();
         if ($user && $user instanceof \App\Models\Admin) {
             $data = Admin::join('chuc_vus', 'admins.id_chuc_vu', 'chuc_vus.id')
-                        ->where('admins.id', $user->id)
-                        ->select('admins.*', 'chuc_vus.ten_chuc_vu')
-                        ->first();
+                ->where('admins.id', $user->id)
+                ->select('admins.*', 'chuc_vus.ten_chuc_vu')
+                ->first();
             return response()->json([
                 'status' => true,
                 'message' => 'Lấy dữ liệu profile thành công',
@@ -229,7 +229,7 @@ class AdminController extends Controller
     {
         $user = Auth::guard('sanctum')->user();
         if (Hash::check($request->password, $user->password)) {
-        Admin::find($user->id)->update([
+            Admin::find($user->id)->update([
                 'password' => Hash::make($request->new_password)
             ]);
             return response()->json([
@@ -345,6 +345,25 @@ class AdminController extends Controller
             ]);
         }
     }
+    public function logoutAdmin()
+    {
+        $user = Auth::guard('sanctum')->user();
+        if ($user && $user->currentAccessToken()) {
+            DB::table('personal_access_tokens')
+                ->where('id', $user->currentAccessToken()->id)
+                ->delete();
+            return response()->json([
+                'status'  => true,
+                'message' => "Đăng xuất thành công",
+            ]);
+        } else {
+            return response()->json([
+                'status'  => false,
+                'message' => "Có lỗi xảy ra",
+            ]);
+        }
+    }
+
     public function checkTokenAdmin()
     {
         $user = Auth::guard('sanctum')->user();
@@ -353,13 +372,11 @@ class AdminController extends Controller
                 'status' => true,
                 'ho_ten'    => $user->ho_ten,
             ]);
-        }
-        else {
+        } else {
             return response()->json([
                 'status' => false,
                 'message' => 'Bạn cần đăng nhập hệ thống!',
             ]);
         }
     }
-
 }

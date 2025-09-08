@@ -292,6 +292,26 @@ class BacSiController extends Controller
             ]);
         }
     }
+    // Logout
+    public function logoutBacSi()
+    {
+        $user = Auth::guard('sanctum')->user();
+        if ($user && $user->currentAccessToken()) {
+            DB::table('personal_access_tokens')
+                ->where('id', $user->currentAccessToken()->id)
+                ->delete();
+            return response()->json([
+                'status'  => true,
+                'message' => "Đăng xuất thành công",
+            ]);
+        }
+        else {
+            return response()->json([
+                'status'  => false,
+                'message' => "Có lỗi xảy ra",
+            ]);
+        }
+    }
     // Quản Lý Bệnh Nhân
     public function getDataBenhNhan()
     {
@@ -670,6 +690,7 @@ class BacSiController extends Controller
             'data' => $data
         ]);
     }
+    // lấy danh sách chuyên khoa
     public function getDataChuyenKhoaBacSi()
     {
         $bacSi = Auth::guard('sanctum')->user();
@@ -685,5 +706,10 @@ class BacSiController extends Controller
             'message' => 'Lấy dữ liệu chuyên khoa thành công',
             'data' => $data
         ]);
+    }
+    // lấy lịch làm cá nhân
+    public function getDataLichLamViecBacSi()
+    {
+
     }
 }
