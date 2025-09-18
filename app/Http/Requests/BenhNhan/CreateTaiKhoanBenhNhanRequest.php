@@ -1,22 +1,22 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\BenhNhan;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class CreateClientBenhNhanRequest extends FormRequest
+class CreateTaiKhoanBenhNhanRequest extends FormRequest
 {
-    
+
     public function authorize(): bool
     {
         return true;
     }
 
-    
+
     public function rules(): array
     {
         return [
-                'email'        => 'required|email',
+                'email'        => 'required|email|unique:benh_nhans,email',
                 'password'     => 'required|min:6|max:50',
                 're_password'  => 'required|same:password',
                 'ho_ten'    => 'required|max:255',

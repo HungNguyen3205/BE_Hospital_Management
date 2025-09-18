@@ -9,10 +9,12 @@ use App\Http\Requests\BenhNhan\BenhNhanUpDateThongTinCaNhanRequest;
 use App\Http\Requests\BenhNhan\BenhNhanUpDateTrangThaiDatLichRequest;
 use App\Http\Requests\BenhNhan\ChangePasswordBenhNhanRequest;
 use App\Http\Requests\BenhNhan\UpdateProfileBenhNhanRequest;
-use App\Http\Requests\CreateBenhNhanRequest;
-use App\Http\Requests\CreateClientBenhNhanRequest;
-use App\Http\Requests\DeleteBenhNhanRequest;
-use App\Http\Requests\UpdateBenhNhanRequest;
+use App\Http\Requests\BenhNhan\CreateBenhNhanRequest;
+use App\Http\Requests\BenhNhan\DeleteBenhNhanRequest;
+use App\Http\Requests\BenhNhan\UpdateBenhNhanRequest;
+use App\Http\Requests\BenhNhan\CreateTaiKhoanBenhNhanRequest;
+use App\Http\Requests\BenhNhan\BenhNhanDoiMatKhauRequest;
+use App\Mail\MasterMail;
 use App\Models\BacSi;
 use App\Models\BenhNhan;
 use App\Models\ChiTietDatLich;
@@ -24,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class BenhNhanController extends Controller
@@ -258,7 +261,7 @@ class BenhNhanController extends Controller
         ]);
     }
 
-    public function dangky(CreateClientBenhNhanRequest $request)
+    public function registerBenhNhan(CreateTaiKhoanBenhNhanRequest $request)
     {
         $hash_active_account = Str::uuid();
         $benhNhan = BenhNhan::create([
@@ -269,12 +272,36 @@ class BenhNhanController extends Controller
             'ngay_sinh' => $request->ngay_sinh,
             'gioi_tinh' => $request->gioi_tinh,
             'dia_chi' => $request->dia_chi,
-            'hash_active_account' => $hash_active_account,
+            'hash_active' => $hash_active_account,
         ]);
+        //gửi email
+        $tieu_de = "kích hoạt tài khoản khám bệnh";
+        $data['ho_ten']=$request->ho_ten;
+        $data['link']= "http://localhost:5173/kich-hoat/". $hash_active_account;
+        $view ='kich_hoat_tai_khoan_benh_nhan';
+        Mail::to($request->email)->send(new MasterMail($tieu_de, $data, $view));
         return response()->json([
             'status'    => true,
             'message' => 'Đăng ký thành công. Vui lòng kiểm tra email để kích hoạt tài khoản',
         ]);
+    }
+    public function kichHoatBenhNhan(Request $request)  {
+        $code =$request->ma_code;
+        $check = BenhNhan::where('hash_active',$code)->where('is_active',0)->first();
+        if($check){
+            $check->is_active = 1;
+            $check ->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Kích hoạt tài khoản thành công.Vui lòng đăng nhập hệ thống',
+            ]);
+        }else{
+            return response()->json([
+                'status' => false,
+                'message' => 'Kích hoạt tài khoản thất bại.Vui lòng kiểm tra lại mã kích hoạt',
+            ]);
+        }
+
     }
     public function loginBenhNhan(Request $request)
     {
@@ -284,6 +311,13 @@ class BenhNhanController extends Controller
         ]);
         if ($check) {
             $benhNhan = Auth::guard('benh_nhan')->user();
+            if ($benhNhan->is_active == false){
+                return response()->json([
+                'status' => false,
+                'message' => 'Tài khoản chưa được kích hoạt.Vui lòng kiểm tra email để kích hoạt',
+
+            ]);
+            }
             return response()->json([
                 'status' => true,
                 'message' => 'Đăng nhập thành công',
@@ -315,18 +349,80 @@ class BenhNhanController extends Controller
             ]);
         }
     }
+    public function logoutAllBenhNhan(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        if ($user) {
+            $ds_token = $user->tokens;
+            foreach ($ds_token as $token) {
+                $token->delete();
+            }
+            return response()->json([
+                'status'  => 1,
+                'message' => "Đăng xuất thành công",
+            ]);
+        } else {
+            return response()->json([
+                'status'  => 0,
+                'message' => "Có lỗi xảy ra",
+            ]);
+        }
+    }
     public function checkTokenBenhNhan()
     {
-        $user = Auth::guard('benh_nhan')->user();
+        $user = Auth::guard('sanctum')->user();
         if ($user && $user instanceof \App\Models\BenhNhan) {
             return response()->json([
                 'status' => true,
-                'ho_ten'    => $user->ho_ten,
+                'ho_ten' => $user->ho_ten,
             ]);
         } else {
             return response()->json([
                 'status' => false,
                 'message' => 'Bạn cần đăng nhập hệ thống!',
+            ]);
+        }
+    }
+    public function quenMatKhauBenhNhan(Request $request)
+    {
+        $benhNhan = BenhNhan::where('email', $request->email)->first();
+        if ($benhNhan) {
+            $hash_reset = Str::uuid();
+            $tieu_de = "đặt lại mật khẩu";
+            $data['ho_ten'] = $benhNhan->ho_ten;
+            $data['link']= "http://localhost:5173/doi-mat-khau/" . $hash_reset;
+            $view ='quen_mat_khau_benh_nhan';
+            Mail::to($request->email)->send(new MasterMail($tieu_de, $data, $view));
+            $benhNhan->hash_reset = $hash_reset;
+            $benhNhan->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Vui lòng kiểm tra email để đặt lại mật khẩu',
+            ]);
+        }
+        else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Email không tồn tại',
+            ]);
+        }
+    }
+    public function doiMatKhauBenhNhan(BenhNhanDoiMatKhauRequest $request)
+    {
+        $benhNhan = BenhNhan::where('hash_reset', $request->id_benh_nhan)->first();
+        if ($benhNhan) {
+            $benhNhan->password = bcrypt($request->password);
+            $benhNhan->hash_reset = null;
+            $benhNhan->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Đổi mật khẩu thành công',
+            ]);
+        }
+        else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Mã không tồn tại',
             ]);
         }
     }

@@ -12,8 +12,8 @@ class LichLamViecSeeder extends Seeder
     {
         DB::table('lich_lam_viecs')->truncate();
         $batch = [];
-        $ngayBatDau = Carbon::create(2025, 8, 29);
-        $ngayKetThuc = Carbon::create(2025, 9, 12);
+        $ngayBatDau = \Carbon\Carbon::today()->subDays(7);
+        $ngayKetThuc = \Carbon\Carbon::today()->addDays(30);
 
         for ($doctorId = 1; $doctorId <= 15; $doctorId++) {
             for ($date = $ngayBatDau->copy(); $date->lte($ngayKetThuc); $date->addDay()) {

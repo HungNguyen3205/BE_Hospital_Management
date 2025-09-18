@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BacSi\BacSiDoiMatKhauRequest;
 use App\Http\Requests\BacSi\CapNhatLichCaNhanRequest;
 use App\Http\Requests\BacSi\CapNhatLichLamViecRequest;
 use App\Http\Requests\BacSi\CapNhatThongTinCaNhanRequest;
@@ -11,11 +12,13 @@ use App\Http\Requests\BacSi\ThemMoiLichCaNhanRequest;
 use App\Http\Requests\BacSi\XoaLichLamViecRequest;
 use App\Http\Requests\BacSi\UpdateProfileRequest;
 use App\Http\Requests\BacSi\ChangePasswordBacSiRequest;
+use App\Http\Requests\BacSi\CreateTaiKhoanBacSiRequest;
 use App\Http\Requests\BacSi\UpdateProfileBacSiRequest;
 use App\Http\Requests\ChangeStatusBacSiRequest;
 use App\Http\Requests\CreateBacSiRequest;
 use App\Http\Requests\DeleteBacSiRequest;
 use App\Http\Requests\UpdateBacSiRequest;
+use App\Mail\MasterMail;
 use App\Models\BacSi;
 use App\Models\BacSiChuyenNganh;
 use App\Models\ChucVu;
@@ -30,7 +33,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class BacSiController extends Controller
 {
@@ -280,6 +285,12 @@ class BacSiController extends Controller
         ]);
         if ($check) {
             $bacSi = Auth::guard('bac_si')->user();
+            if($bacSi->is_active == 0){
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Tài khoản chưa được kích hoạt. Vui lòng kiểm tra email để kích hoạt tài khoạn',
+                ]);
+            }
             return response()->json([
                 'status' => true,
                 'message' => 'Đăng nhập thành công',
@@ -289,6 +300,50 @@ class BacSiController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'Tài khoản hoặc mật khẩu không đúng'
+            ]);
+        }
+    }
+    public function registerBacSi(CreateTaiKhoanBacSiRequest $request)
+    {
+        $hash_active_account = Str::uuid();
+        $bacSi = BacSi::create([
+            'ho_ten' => $request->ho_ten,
+            'email'  => $request->email,
+            'password'  => bcrypt($request->password),
+            'so_dien_thoai' => $request->so_dien_thoai,
+            'ngay_sinh' => $request->ngay_sinh,
+            'gioi_tinh' => $request->gioi_tinh,
+            'dia_chi' => $request->dia_chi,
+            'hash_active' => $hash_active_account,
+        ]);
+        //gửi email
+        $tieu_de = "kích hoạt tài khoản bác sĩ";
+        $data['ho_ten'] = $request->ho_ten;
+        $data['link'] = "http://localhost:5173/bac-si/kich-hoat/" . $hash_active_account;
+        $view = 'kich_hoat_tai_khoan_bac_si';
+
+        Mail::to($request->email)->send(new MasterMail($tieu_de, $data, $view));
+        return response()->json([
+            'status'    => true,
+            'message' => 'Đăng ký thành công. Vui lòng kiểm tra email để kích hoạt tài khoản',
+        ]);
+    }
+    public function kichHoatBacSi(Request $request)
+    {
+        $code = $request->ma_code;
+        $check = BacSi::where('hash_active', $code)->where('is_active', 0)->first();
+        if ($check) {
+            $check->is_active = 1;
+            $check->hash_active = null;
+            $check->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Kích hoạt tài khoản thành công.Vui lòng đăng nhập hệ thống',
+            ]);
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Kích hoạt tài khoản thất bại.Vui lòng kiểm tra lại mã kích hoạt',
             ]);
         }
     }
@@ -711,5 +766,49 @@ class BacSiController extends Controller
     public function getDataLichLamViecBacSi()
     {
 
+    }
+
+    public function quenMatKhauBacSi(Request $request)
+    {
+        $bacSi = BacSi::where('email', $request->email)->first();
+        if ($bacSi) {
+            $hash_reset = Str::uuid();
+            $tieu_de = "đặt lại mật khẩu";
+            $data['ho_ten'] = $bacSi->ho_ten;
+            $data['link']= "http://localhost:5173/bac-si/doi-mat-khau/" . $hash_reset;
+            $view ='quen_mat_khau_bac_si';
+            Mail::to($request->email)->send(new MasterMail($tieu_de, $data, $view));
+            $bacSi->hash_reset = $hash_reset;
+            $bacSi->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Vui lòng kiểm tra email để đặt lại mật khẩu',
+            ]);
+        }
+        else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Email không tồn tại',
+            ]);
+        }
+    }
+    public function doiMatKhauBacSi(BacSiDoiMatKhauRequest $request)
+    {
+        $bacSi = BacSi::where('hash_reset', $request->id_bac_si)->first();
+        if ($bacSi) {
+            $bacSi->password = bcrypt($request->password);
+            $bacSi->hash_reset = null;
+            $bacSi->save();
+            return response()->json([
+                'status' => true,
+                'message' => 'Đổi mật khẩu thành công',
+            ]);
+        }
+        else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Mã không tồn tại',
+            ]);
+        }
     }
 }

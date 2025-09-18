@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\BenhNhan;
 
 use Illuminate\Foundation\Http\FormRequest;
 
 class DeleteBenhNhanRequest extends FormRequest
 {
-    
+
     public function authorize(): bool
     {
         return true;
