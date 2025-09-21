@@ -1,18 +1,18 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\ChuyenNganh;
 
 use Illuminate\Foundation\Http\FormRequest;
 
 class DeleteChuyenNganhRequest extends FormRequest
 {
-    
+
     public function authorize(): bool
     {
         return true;
     }
 
-    
+
     public function rules(): array
     {
         return [

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\BacSi;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -84,7 +84,7 @@ class CreateBacSiRequest extends FormRequest
             'hinh_anh.required'              => 'Hình ảnh không được để trống',
             'hinh_anh.string'                => 'Hình ảnh phải là chuỗi ký tự',
             'hinh_anh.max'                   => 'Hình ảnh không được vượt quá 255 ký tự',
-            
+
             'chuyen_khoa.required'           => 'Chuyên khoa không được để trống',
             'chuyen_khoa.array'              => 'Chuyên khoa phải là một mảng',
             'chuyen_khoa.*.required'         => 'Chuyên khoa không được để trống',

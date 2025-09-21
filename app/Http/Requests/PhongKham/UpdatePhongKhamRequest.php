@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\PhongKham;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -48,7 +48,7 @@ class UpdatePhongKhamRequest extends FormRequest
             'so_dien_thoai.required' => 'Số điện thoại không được để trống.',
             'so_dien_thoai.digits' => 'Số điện thoại phải đúng 10 số.',
             'so_dien_thoai.unique' => 'Số điện thoại đã tồn tại.',
-            
+
 
             'mo_ta.required' => 'Mô tả không được để trống.',
             'mo_ta.string' => 'Mô tả phải là chuỗi văn bản.',

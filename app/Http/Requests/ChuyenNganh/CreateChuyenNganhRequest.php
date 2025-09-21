@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\ChuyenNganh;
 
 use Illuminate\Foundation\Http\FormRequest;
 
 class CreateChuyenNganhRequest extends FormRequest
 {
-   
+
     public function authorize(): bool
     {
         return true;
@@ -28,5 +28,5 @@ class CreateChuyenNganhRequest extends FormRequest
             'id_chuyen_khoa.required'   => 'Chuyên khoa không tồn tại',
         ];
     }
-        
+
 }

@@ -179,6 +179,11 @@ Route::group(['prefix' => '/benh-nhan','middleware' => 'BenhNhanMiddleware'], fu
     Route::post('profile/update', [BenhNhanController::class, 'updateProfile']);
     Route::post('profile/update-avatar', [BenhNhanController::class, 'updateProfileAvatar']);
     Route::post('profile/change-password', [BenhNhanController::class, 'changePassword']);
+
+    // Bệnh nhân đặt lịch khám
+    Route::post('/dat-lich-kham', [PhieuDatLichController::class, 'datLichKhamBenhNhan']);
+    Route::post('/bac-si/by-chuyen-khoa', [PhieuDatLichController::class, 'getBacSiTheoChuyenKhoa']);
+
 });
 
 // API CLIENT

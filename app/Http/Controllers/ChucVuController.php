@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\CreateChucVuRequest;
+use App\Http\Requests\Admin\CreateChucVuRequest;
 use App\Models\ChucVu;
 use Illuminate\Http\Request;
 

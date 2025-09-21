@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\CreateBenhNhanRequest;
-use App\Http\Requests\CreateNhanVienRequest;
-use App\Http\Requests\UpdateNhanVienRequest;
+use App\Http\Requests\Admin\CreateBenhNhanRequest;
+use App\Http\Requests\Admin\CreateNhanVienRequest;
+use App\Http\Requests\Admin\UpdateNhanVienRequest;
 use Illuminate\Http\Request;
 use App\Models\Admin;
 use Illuminate\Support\Facades\DB;
@@ -16,13 +16,13 @@ use App\Models\LichLamViec;
 use App\Models\PhongKham;
 use App\Models\ChuyenKhoa;
 use Carbon\Carbon;
-use App\Http\Requests\CreateBacSiRequest;
-use App\Http\Requests\UpdateBacSiRequest;
-use App\Http\Requests\TimKiemBacSiRequest;
-use App\Http\Requests\ChangeStatusBacSiRequest;
-use App\Http\Requests\ChangeStatusNhanVienRequest;
-use App\Http\Requests\CreateHoSoBenhAnRequest;
-use App\Http\Requests\DeleteNhanVienRequest;
+use App\Http\Requests\Admin\CreateBacSiRequest;
+use App\Http\Requests\Admin\UpdateBacSiRequest;
+use App\Http\Requests\Admin\TimKiemBacSiRequest;
+use App\Http\Requests\Admin\ChangeStatusBacSiRequest;
+use App\Http\Requests\Admin\ChangeStatusNhanVienRequest;
+use App\Http\Requests\Admin\CreateHoSoBenhAnRequest;
+use App\Http\Requests\Admin\DeleteNhanVienRequest;
 use App\Http\Requests\Admin\AdminUpdateProfileRequest;
 use App\Http\Requests\Admin\AdminChangePassWordRequest;
 use Illuminate\Support\Facades\Auth;

@@ -14,10 +14,10 @@ use App\Http\Requests\BacSi\UpdateProfileRequest;
 use App\Http\Requests\BacSi\ChangePasswordBacSiRequest;
 use App\Http\Requests\BacSi\CreateTaiKhoanBacSiRequest;
 use App\Http\Requests\BacSi\UpdateProfileBacSiRequest;
-use App\Http\Requests\ChangeStatusBacSiRequest;
-use App\Http\Requests\CreateBacSiRequest;
-use App\Http\Requests\DeleteBacSiRequest;
-use App\Http\Requests\UpdateBacSiRequest;
+use App\Http\Requests\BacSi\ChangeStatusBacSiRequest;
+use App\Http\Requests\BacSi\CreateBacSiRequest;
+use App\Http\Requests\BacSi\DeleteBacSiRequest;
+use App\Http\Requests\BacSi\UpdateBacSiRequest;
 use App\Mail\MasterMail;
 use App\Models\BacSi;
 use App\Models\BacSiChuyenNganh;
@@ -396,7 +396,7 @@ class BacSiController extends Controller
                     'chi_tiet_dat_lichs.nhan_xet',
                     'chi_tiet_dat_lichs.don_thuoc',
                 )
-                ->orderBy('benh_nhans.id', 'desc')
+                ->orderBy('phieu_dat_lichs.ngay_dat_hen', 'desc')
                 ->groupBy(
                     'benh_nhans.id',
                     'benh_nhans.ho_ten',
@@ -763,9 +763,38 @@ class BacSiController extends Controller
         ]);
     }
     // lấy lịch làm cá nhân
-    public function getDataLichLamViecBacSi()
+    public function getDataLichLamViecBacSi(Request $request)
     {
+        $bacSi = Auth::guard('sanctum')->user();
+        if (empty($bacSi)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Thiếu thông tin bác sĩ'
+            ]);
+        }
 
+        if (!BacSi::where('id', $bacSi->id)->exists()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Bác sĩ không tồn tại'
+            ]);
+        }
+
+        $from = $request->input('from_date', now()->toDateString());
+        $to = $request->input('to_date', now()->toDateString());
+        $today = Carbon::parse($from)->toDateString();
+        $to = Carbon::parse($to)->toDateString();
+        $data = LichLamViec::where('id_bac_si', $bacSi->id)
+            ->whereDate('ngay_lam_viec', '>=', $today)
+            ->orderBy('ngay_lam_viec')
+            ->orderBy('thoi_gian_bat_dau')
+            ->select('ngay_lam_viec', 'thoi_gian_bat_dau', 'thoi_gian_ket_thuc')
+            ->get();
+
+        return response()->json([
+            'status' => true,
+            'data' => $data,
+        ]);
     }
 
     public function quenMatKhauBacSi(Request $request)
