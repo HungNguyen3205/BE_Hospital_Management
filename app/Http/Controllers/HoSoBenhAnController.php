@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ChangeStatusHoSoBenhAnRequest;
-use App\Http\Requests\DeleteHoSoBenhAnRequest;
-use App\Http\Requests\UpdateHoSoBenhAnRequest;
-use App\Http\Requests\CreateHoSoBenhAnRequest;
+use App\Http\Requests\HoSoBenhNhan\ChangeStatusHoSoBenhAnRequest;
+use App\Http\Requests\HoSoBenhNhan\DeleteHoSoBenhAnRequest;
+use App\Http\Requests\HoSoBenhNhan\UpdateHoSoBenhAnRequest;
+use App\Http\Requests\HoSoBenhNhan\CreateHoSoBenhAnRequest;
 use App\Models\ChiTietDatLich;
 use App\Models\PhieuDatLich;
 use Illuminate\Http\Request;

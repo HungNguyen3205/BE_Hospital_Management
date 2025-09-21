@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ChangeStatusPhongKhamRequest;
-use App\Http\Requests\CreatePhongKhamRequest;
-use App\Http\Requests\DeletePhongKhamRequest;
-use App\Http\Requests\UpdatePhongKhamRequest;
+use App\Http\Requests\PhongKham\ChangeStatusPhongKhamRequest;
+use App\Http\Requests\PhongKham\CreatePhongKhamRequest;
+use App\Http\Requests\PhongKham\DeletePhongKhamRequest;
+use App\Http\Requests\PhongKham\UpdatePhongKhamRequest;
 use App\Models\PhongKham;
 use Illuminate\Http\Request;
 

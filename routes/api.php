@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Route;
 // API ADMIN
 Route::post('admin/login', [AdminController::class, 'loginAdmin']);
 Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function () {
+    // Logout
+    Route::post('logout', [AdminController::class, 'logoutAdmin']);
     // check token admin
     Route::get('/check-token', [AdminController::class, 'checkTokenAdmin']);
     // Profile
@@ -83,17 +85,8 @@ Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function (
 
 
     // Admin quản lý lịch làm việc
-    Route::get('/lich-lam-viec/data', [LichLamViecController::class, 'getDataLichLamViec']);
-    Route::post('/lich-lam-viec/tim-kiem', [LichLamViecController::class, 'timKiemLichLamViec']);
-    Route::post('/lich-lam-viec/create', [LichLamViecController::class, 'createLichLamViec']);
-    Route::post('/lich-lam-viec/update', [LichLamViecController::class, 'updateLichLamViec']);
-    Route::post('/lich-lam-viec/delete', [LichLamViecController::class, 'deleteLichLamViec']);
-    Route::post('/lich-lam-viec/kiem-tra-trung-lich', [LichLamViecController::class, 'kiemTraTrungLich']);
-
-    // API mới cho ý tưởng tạo lịch hàng loạt và xem trạng thái
-    Route::post('/lich-lam-viec/create-hang-loat', [LichLamViecController::class, 'createLichLamViecHangLoat']);
-    Route::post('/lich-lam-viec/get-with-trang-thai', [LichLamViecController::class, 'getLichLamViecWithTrangThai']);
-
+    Route::get('/lich-lam-viec-bac-si/data', [LichLamViecController::class, 'getDataLichLamViecBacSi']);
+    Route::post('/lich-lam-viec-bac-si/create', [LichLamViecController::class, 'createLichLamViecBacSi']);
 
     // Quản lý bác sĩ
     Route::get('/bac-si/data', [BacSiController::class, 'getDataBacSi']);
@@ -123,21 +116,30 @@ Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function (
     Route::post('/chuyen-khoa/update', [ChuyenKhoaController::class, 'updateChuyenKhoa']);
     Route::post('/chuyen-khoa/change-status', [ChuyenKhoaController::class, 'changeStatusChuyenKhoa']);
 
+    //Thống kê lịch hẹn theo chuyên khoa
+    Route::post('/thong-ke/lich-hen-theo-chuyen-khoa', [ThongKeController::class, 'getLichHenTheoChuyenKhoa']);
+    //Thống kê lịch hẹn của bác sĩ
+    Route::post('/thong-ke/lich-hen-theo-bac-si', [ThongKeController::class, 'getLichHenTheoBacSi']);
+    // Thống kê phòng khám có bao nhiêu bác sĩ và tên bác sĩ
+    Route::post('/thong-ke/bac-si-theo-phong-kham', [ThongKeController::class, 'getBacSiTheoPhongKham']);
+    // Thống kê bệnh nhân theo bác sĩ
+    Route::post('/thong-ke/benh-nhan-theo-bac-si', [ThongKeController::class, 'getBenhNhanTheoBacSi']);
+    // Thống kê lịch làm việc theo phòng khám
+    Route::post('/thong-ke/lich-lam-viec-theo-phong-kham', [ThongKeController::class, 'getLichLamViecTheoPhongKham']);
 
 
-
-
-    //THỐNG KÊ
-    Route::get('thong-ke/tong-quan', [AdminController::class, 'getTongQuan']);
-    Route::get('thong-ke/lich-hen-theo-khoa/{begin}/{end}', [AdminController::class, 'getLichHenTheoKhoa']);
-    Route::get('thong-ke/lich-hen-theo-bac-si/{begin}/{end}', [AdminController::class, 'getLichHenTheoBacSi']);
-    Route::get('thong-ke/benh-nhan-theo-bac-si/{begin}/{end}', [AdminController::class, 'getBenhNhanTheoBacSi']);
 
 
 });
 // API BAC SI
 Route::post('bac-si/login', [BacSiController::class, 'loginBacSi']);
+Route::post('bac-si/register', [BacSiController::class, 'registerBacSi']);
+Route::post('bac-si/kich-hoat', [BacSiController::class, 'kichHoatBacSi']);
+Route::post('bac-si/quen-mat-khau', [BacSiController::class, 'quenMatKhauBacSi']);
+Route::post('bac-si/doi-mat-khau', [BacSiController::class, 'doiMatKhauBacSi']);
 Route::group(['prefix' => '/bac-si','middleware' => 'BacSiMiddleware'], function () {
+    // Logout
+    Route::post('logout', [BacSiController::class, 'logoutBacSi']);
     // check token  bác sĩ
     Route::get('/check-token', [BacSiController::class, 'checkTokenBacSi']);
     // Quản Lý Bệnh Nhân
@@ -157,21 +159,31 @@ Route::group(['prefix' => '/bac-si','middleware' => 'BacSiMiddleware'], function
     Route::get('/phong-kham/data', [BacSiController::class, 'getDataPhongKhamBacSi']);
     // lấy danh sách chuyên khoa
     Route::get('/chuyen-khoa/data', [BacSiController::class, 'getDataChuyenKhoaBacSi']);
+    // lấy lịch làm cá nhân
+    Route::get('/lich-lam-viec/data', [BacSiController::class, 'getDataLichLamViecBacSi']);
 
 });
-
-
 // API BENH NHAN
 Route::post('benh-nhan/login', [BenhNhanController::class, 'loginBenhNhan']);
+Route::post('/benh-nhan/register', [BenhNhanController::class, 'registerBenhNhan']);
+Route::post('benh-nhan/kich-hoat', [BenhNhanController::class, 'kichHoatBenhNhan']);
+Route::post('benh-nhan/quen-mat-khau', [BenhNhanController::class, 'quenMatKhauBenhNhan']);
+Route::post('benh-nhan/doi-mat-khau', [BenhNhanController::class, 'doiMatKhauBenhNhan']);
 Route::group(['prefix' => '/benh-nhan','middleware' => 'BenhNhanMiddleware'], function () {
     // Logout và check token
     Route::post('logout', [BenhNhanController::class, 'logoutBenhNhan']);
+    Route::post('logout-all', [BenhNhanController::class, 'logoutAllBenhNhan']);
     Route::get('/check-token', [BenhNhanController::class, 'checkTokenBenhNhan']);
     // Profile
     Route::get('profile/data', [BenhNhanController::class, 'getProfile']);
     Route::post('profile/update', [BenhNhanController::class, 'updateProfile']);
     Route::post('profile/update-avatar', [BenhNhanController::class, 'updateProfileAvatar']);
     Route::post('profile/change-password', [BenhNhanController::class, 'changePassword']);
+
+    // Bệnh nhân đặt lịch khám
+    Route::post('/dat-lich-kham', [PhieuDatLichController::class, 'datLichKhamBenhNhan']);
+    Route::post('/bac-si/by-chuyen-khoa', [PhieuDatLichController::class, 'getBacSiTheoChuyenKhoa']);
+
 });
 
 // API CLIENT
@@ -180,7 +192,6 @@ Route::get('/client/chuyen-khoa/data', [HomePageController::class, 'getChuyenKho
 Route::get('/client/chuyen-khoa/chi-tiet/{id}', [HomePageController::class, 'getChuyenKhoaClientById']);
 Route::get('/client/bac-si/data', [HomePageController::class, 'getBacSiClient']);
 Route::get('/client/bac-si/chi-tiet/{id}', [HomePageController::class, 'getBacSiClientByIds']);
-Route::post('/client/dang-ky', [BenhNhanController::class, 'dangky']);
 
 
 

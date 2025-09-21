@@ -30,6 +30,10 @@ return new class extends Migration
             $table->string('thanh_vien_to_chuc')->nullable();
             $table->integer('tinh_trang')->default(1);
             $table->integer('id_phong_kham')->nullable();
+            $table->integer('is_active')->default(0);
+            $table->integer('is_block')->default(0);
+            $table->string('hash_reset')->nullable();
+            $table->string('hash_active')->nullable();
             $table->timestamps();
         });
     }

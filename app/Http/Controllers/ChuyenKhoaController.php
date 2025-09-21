@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ChangeStatusBacSiRequest;
-use App\Http\Requests\ChangeStatusChuyenKhoaRequest;
-use App\Http\Requests\CreateChuyenKhoaRequest;
-use App\Http\Requests\DeleteChuyenKhoaRequest;
-use App\Http\Requests\UpdateChuyenKhoaRequest;
+use App\Http\Requests\ChuyenKhoa\ChangeStatusChuyenKhoaRequest;
+use App\Http\Requests\ChuyenKhoa\CreateChuyenKhoaRequest;
+use App\Http\Requests\ChuyenKhoa\DeleteChuyenKhoaRequest;
+use App\Http\Requests\ChuyenKhoa\UpdateChuyenKhoaRequest;
 use App\Models\ChuyenKhoa;
 use App\Models\BacSiChuyenNganh;
 use App\Models\ChuyenNganh;

@@ -23,5 +23,9 @@ class BenhNhan extends Authenticatable
         'gioi_tinh',
         'dia_chi',
         'tinh_trang',
+        'is_active',
+        'is_block',
+        'hash_reset',
+        'hash_active',
     ];
 }
