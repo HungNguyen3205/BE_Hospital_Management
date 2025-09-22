@@ -58,12 +58,18 @@ class PhieuDatLichController extends Controller
             'ngay_dat_hen' => $ngayHen,
             'ly_do_kham' => $request->ly_do_kham,
             'tinh_trang' => PhieuDatLich::TINH_TRANG_CHO_XAC_NHAN,
+            'is_thanh_toan' => PhieuDatLich::IS_THANH_TOAN_CHUA_THANH_TOAN,
         ]);
+        // Lấy đơn giá khám từ bác sĩ
+        $bacSi = BacSi::find($idBacSi);
+        $donGiaKham = $bacSi ? $bacSi->don_gia_kham : 3000; // Giá mặc định nếu không tìm thấy
+
         ChiTietDatLich::create([
             'id_phieu_dat_lich' => $phieuDatLich->id,
             'id_bac_si' => $idBacSi,
             'thoi_gian_bat_dau' => $batDau,
             'thoi_gian_ket_thuc' => $ketThuc,
+            'don_gia_kham' => $donGiaKham,
         ]);
         return response()->json([
             'status' => true,
@@ -95,6 +101,7 @@ class PhieuDatLichController extends Controller
                 'bac_sis.hinh_anh',
                 'bac_sis.chuc_danh',
                 'bac_sis.so_nam_kinh_nghiem',
+                'bac_sis.don_gia_kham',
                 'phong_khams.ten_phong_kham',
                 'chuyen_khoas.ten_chuyen_khoa'
             )
@@ -127,6 +134,11 @@ class PhieuDatLichController extends Controller
             $data [] = [
                 'id' => $bs->id,
                 'ho_ten' => $bs->ho_ten,
+                'hinh_anh' => $bs->hinh_anh,
+                'chuc_danh' => $bs->chuc_danh,
+                'so_nam_kinh_nghiem' => $bs->so_nam_kinh_nghiem,
+                'don_gia_kham' => $bs->don_gia_kham,
+                'don_gia_kham_formatted' => number_format($bs->don_gia_kham, 0, ',', '.') . ' VNĐ',
                 'ten_phong_kham' => $bs->ten_phong_kham,
                 'ten_chuyen_khoa' => $bs->ten_chuyen_khoa,
                 'lich_lam_viec' => ($lichTheoBacSi->get($bs->id) ?? collect())->values()
@@ -138,4 +150,5 @@ class PhieuDatLichController extends Controller
             'data' => $data
         ]);
     }
+
 }

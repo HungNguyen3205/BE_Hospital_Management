@@ -18,6 +18,7 @@ use App\Http\Requests\BacSi\ChangeStatusBacSiRequest;
 use App\Http\Requests\BacSi\CreateBacSiRequest;
 use App\Http\Requests\BacSi\DeleteBacSiRequest;
 use App\Http\Requests\BacSi\UpdateBacSiRequest;
+use App\Jobs\SendMailJob;
 use App\Mail\MasterMail;
 use App\Models\BacSi;
 use App\Models\BacSiChuyenNganh;
@@ -43,6 +44,17 @@ class BacSiController extends Controller
     // Quản lý bác sĩ
     public function getDataBacSi()
     {
+        // Kiểm tra quyền: Quản lý bác sĩ (ID = 5)
+        $id_chuc_nang = 5;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $data = BacSi::join('phong_khams', 'bac_sis.id_phong_kham', '=', 'phong_khams.id')
             ->join('bac_si_chuyen_nganhs', 'bac_sis.id', '=', 'bac_si_chuyen_nganhs.id_bac_si')
             ->join('chuyen_khoas', 'bac_si_chuyen_nganhs.id_chuyen_khoa', '=', 'chuyen_khoas.id')
@@ -97,6 +109,17 @@ class BacSiController extends Controller
     }
     public function storeBacSi(CreateBacSiRequest $request)
     {
+        // Kiểm tra quyền: Quản lý bác sĩ (ID = 5)
+        $id_chuc_nang = 5;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $bs = BacSi::create([
             'ho_ten'            => $request->ho_ten,
             'email'             => $request->email,
@@ -140,6 +163,17 @@ class BacSiController extends Controller
 
     public function updateBacSi(UpdateBacSiRequest $request)
     {
+        // Kiểm tra quyền: Quản lý bác sĩ (ID = 5)
+        $id_chuc_nang = 5;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         BacSi::find($request->id)->update([
             'ho_ten'                => $request->ho_ten,
             'email'                 => $request->email,
@@ -181,6 +215,17 @@ class BacSiController extends Controller
     }
     public function destroyBacSi(DeleteBacSiRequest $request)
     {
+        // Kiểm tra quyền: Quản lý bác sĩ (ID = 5)
+        $id_chuc_nang = 5;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         try {
             $bacSi = BacSi::where('id', $request->id)->first();
             if (empty($bacSi)) {
@@ -203,6 +248,17 @@ class BacSiController extends Controller
     }
     public function changeStatusBacSi(ChangeStatusBacSiRequest $request)
     {
+        // Kiểm tra quyền: Quản lý bác sĩ (ID = 5)
+        $id_chuc_nang = 5;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $bacSi = BacSi::where('id', $request->id)->first();
         if (empty($bacSi)) {
             return response()->json([
@@ -220,6 +276,17 @@ class BacSiController extends Controller
     }
     public function searchBacSi(Request $request)
     {
+        // Kiểm tra quyền: Quản lý bác sĩ (ID = 5)
+        $id_chuc_nang = 5;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $timKiem = trim($request->noi_dung_tim);
         $data = BacSi::where('ho_ten', 'like', '%' . $timKiem . '%')
             ->join('phong_khams', 'bac_sis.id_phong_kham', '=', 'phong_khams.id')
@@ -806,7 +873,8 @@ class BacSiController extends Controller
             $data['ho_ten'] = $bacSi->ho_ten;
             $data['link']= "http://localhost:5173/bac-si/doi-mat-khau/" . $hash_reset;
             $view ='quen_mat_khau_bac_si';
-            Mail::to($request->email)->send(new MasterMail($tieu_de, $data, $view));
+
+            SendMailJob::dispatch($data, $view, $tieu_de, $request->email);
             $bacSi->hash_reset = $hash_reset;
             $bacSi->save();
             return response()->json([

@@ -15,6 +15,17 @@ class HoSoBenhAnController extends Controller
     // Quản lý hồ sơ bệnh án
     public function getDataHoSoBenhAn()
     {
+        // Kiểm tra quyền: Quản lý hồ sơ bệnh án (ID = 10)
+        $id_chuc_nang = 10;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $data = ChiTietDatLich::join('phieu_dat_lichs', 'chi_tiet_dat_lichs.id_phieu_dat_lich', '=', 'phieu_dat_lichs.id')
             ->join('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
             ->join('bac_sis', 'chi_tiet_dat_lichs.id_bac_si', '=', 'bac_sis.id')
@@ -49,6 +60,17 @@ class HoSoBenhAnController extends Controller
 
     public function timKiemHoSoBenhAn(Request $request)
     {
+        // Kiểm tra quyền: Quản lý hồ sơ bệnh án (ID = 10)
+        $id_chuc_nang = 10;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $timKiem = trim($request->noi_dung_tim);
 
         $data = ChiTietDatLich::join('phieu_dat_lichs', 'chi_tiet_dat_lichs.id_phieu_dat_lich', '=', 'phieu_dat_lichs.id')
@@ -87,6 +109,17 @@ class HoSoBenhAnController extends Controller
 
     public function createHoSoBenhAn(CreateHoSoBenhAnRequest $request)
     {
+        // Kiểm tra quyền: Quản lý hồ sơ bệnh án (ID = 10)
+        $id_chuc_nang = 10;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $phieuDatLich = PhieuDatLich::create([
             'id_benh_nhan' => $request->id_benh_nhan,
             'ly_do_kham' => $request->ly_do_kham,
@@ -110,6 +143,17 @@ class HoSoBenhAnController extends Controller
     }
     public function updateHoSoBenhAn(UpdateHoSoBenhAnRequest $request)
     {
+        // Kiểm tra quyền: Quản lý hồ sơ bệnh án (ID = 10)
+        $id_chuc_nang = 10;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $chiTietDatLich = ChiTietDatLich::find($request->id);
         if (!$chiTietDatLich) {
             return response()->json([
@@ -142,6 +186,17 @@ class HoSoBenhAnController extends Controller
     }
     public function changeStatusHoSoBenhAn(ChangeStatusHoSoBenhAnRequest $request)
     {
+        // Kiểm tra quyền: Quản lý hồ sơ bệnh án (ID = 10)
+        $id_chuc_nang = 10;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $chiTietDatLich = ChiTietDatLich::find($request->id);
         if (!$chiTietDatLich) {
             return response()->json([
@@ -182,6 +237,17 @@ class HoSoBenhAnController extends Controller
 
     public function deleteHoSoBenhAn(DeleteHoSoBenhAnRequest $request)
     {
+        // Kiểm tra quyền: Quản lý hồ sơ bệnh án (ID = 10)
+        $id_chuc_nang = 10;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $chiTietDatLich = ChiTietDatLich::find($request->id);
 
         if (!$chiTietDatLich) {

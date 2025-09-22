@@ -15,6 +15,7 @@ class ChucVuSeeder extends Seeder
     {
         DB::table('chuc_vus')->truncate();
         DB::table('chuc_vus')->insert([
+            // QUẢN LÝ CẤP CAO
             [
                 'id'         => 1,
                 'ten_chuc_vu' => 'Super Admin',
@@ -22,37 +23,61 @@ class ChucVuSeeder extends Seeder
             ],
             [
                 'id'         => 2,
+                'ten_chuc_vu' => 'Giám đốc phòng khám',
+                'tinh_trang' => 1,
+            ],
+
+            // QUẢN LÝ CHUYÊN MÔN
+            [
+                'id'         => 3,
                 'ten_chuc_vu' => 'Quản lý nhân sự',
                 'tinh_trang' => 1,
             ],
             [
-                'id'         => 3,
+                'id'         => 4,
                 'ten_chuc_vu' => 'Quản lý phòng khám',
                 'tinh_trang' => 1,
             ],
             [
-                'id'         => 4,
-                'ten_chuc_vu' => 'Quản lý chuyên môn',
-                'tinh_trang' => 1,
-            ],
-            [
                 'id'         => 5,
-                'ten_chuc_vu' => 'Quản lý lịch hẹn',
+                'ten_chuc_vu' => 'Quản lý chuyên khoa',
                 'tinh_trang' => 1,
             ],
             [
                 'id'         => 6,
-                'ten_chuc_vu' => 'Quản lý hồ sơ bệnh án',
+                'ten_chuc_vu' => 'Quản lý lịch hẹn',
                 'tinh_trang' => 1,
             ],
             [
                 'id'         => 7,
-                'ten_chuc_vu' => 'Nhân viên lễ tân',
+                'ten_chuc_vu' => 'Quản lý hồ sơ bệnh án',
                 'tinh_trang' => 1,
             ],
             [
                 'id'         => 8,
+                'ten_chuc_vu' => 'Quản lý tài chính',
+                'tinh_trang' => 1,
+            ],
+
+            // NHÂN VIÊN VẪN HÀNH
+            [
+                'id'         => 9,
+                'ten_chuc_vu' => 'Nhân viên lễ tân',
+                'tinh_trang' => 1,
+            ],
+            [
+                'id'         => 10,
                 'ten_chuc_vu' => 'Nhân viên y tế',
+                'tinh_trang' => 1,
+            ],
+            [
+                'id'         => 11,
+                'ten_chuc_vu' => 'Nhân viên kế toán',
+                'tinh_trang' => 1,
+            ],
+            [
+                'id'         => 12,
+                'ten_chuc_vu' => 'Nhân viên hỗ trợ kỹ thuật',
                 'tinh_trang' => 1,
             ],
         ]);

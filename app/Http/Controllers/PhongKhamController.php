@@ -14,6 +14,17 @@ use function Pest\Laravel\json;
 class PhongKhamController extends Controller
 {
     public function getDataPhongKham(){
+        // Kiểm tra quyền: Quản lý phòng khám (ID = 7)
+        $id_chuc_nang = 7;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $data = PhongKham::all();
         return response()->json([
             'status' => true,
@@ -23,6 +34,17 @@ class PhongKhamController extends Controller
     }
     public function storePhongKham(CreatePhongKhamRequest $request)
     {
+        // Kiểm tra quyền: Quản lý phòng khám (ID = 7)
+        $id_chuc_nang = 7;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         PhongKham::create([
             'ten_phong_kham' => $request->ten_phong_kham,
             'email' => $request->email,
@@ -39,6 +61,17 @@ class PhongKhamController extends Controller
     }
     public function destroyPhongKham(DeletePhongKhamRequest $request)
     {
+        // Kiểm tra quyền: Quản lý phòng khám (ID = 7)
+        $id_chuc_nang = 7;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         PhongKham::find($request->id)->delete();
         return response()->json([
             'status' => true,
@@ -47,6 +80,17 @@ class PhongKhamController extends Controller
     }
     public function updatePhongKham(UpdatePhongKhamRequest $request)
     {
+        // Kiểm tra quyền: Quản lý phòng khám (ID = 7)
+        $id_chuc_nang = 7;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         PhongKham::find($request->id)-> update([
             'ten_phong_kham' => $request->ten_phong_kham,
             'email' => $request->email,
@@ -63,6 +107,17 @@ class PhongKhamController extends Controller
     }
     public function searchPhongKham(Request $request)
     {
+        // Kiểm tra quyền: Quản lý phòng khám (ID = 7)
+        $id_chuc_nang = 7;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $noi_dung_tim_kiem = $request->ten_phong_kham;
         $data = PhongKham::where('ten_phong_kham', 'like', '%' . $noi_dung_tim_kiem . '%')->get();
         return response()->json([
@@ -73,6 +128,17 @@ class PhongKhamController extends Controller
     }
     public function changeStatusPhongKham(ChangeStatusPhongKhamRequest $request)
     {
+        // Kiểm tra quyền: Quản lý phòng khám (ID = 7)
+        $id_chuc_nang = 7;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $new_tinh_trang = !$request->tinh_trang;
         $phong_kham = PhongKham::find($request->id);
         $phong_kham -> update([

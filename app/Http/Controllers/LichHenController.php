@@ -21,6 +21,17 @@ class LichHenController extends Controller
 {
     public function getLichHenData(Request $request)
     {
+        // Kiểm tra quyền: Quản lý lịch hẹn khám bệnh (ID = 9)
+        $id_chuc_nang = 9;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $data = PhieuDatLich::Join('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
             ->Join('chi_tiet_dat_lichs', 'phieu_dat_lichs.id', '=', 'chi_tiet_dat_lichs.id_phieu_dat_lich')
             ->Join('bac_sis', 'chi_tiet_dat_lichs.id_bac_si', '=', 'bac_sis.id')
@@ -30,6 +41,8 @@ class LichHenController extends Controller
                 'phieu_dat_lichs.ngay_dat_hen',
                 'phieu_dat_lichs.ly_do_kham',
                 'phieu_dat_lichs.tinh_trang',
+                'phieu_dat_lichs.is_thanh_toan',
+                'phieu_dat_lichs.tong_tien',
                 'benh_nhans.ho_ten as ten_benh_nhan',
                 'benh_nhans.so_dien_thoai as so_dien_thoai_benh_nhan',
                 'bac_sis.ho_ten as ten_bac_si',
@@ -41,7 +54,9 @@ class LichHenController extends Controller
                 'chi_tiet_dat_lichs.chuan_doan',
                 'chi_tiet_dat_lichs.ghi_chu',
                 'chi_tiet_dat_lichs.nhan_xet',
-                'chi_tiet_dat_lichs.ngay_danh_gia'
+                'chi_tiet_dat_lichs.ngay_danh_gia',
+                'chi_tiet_dat_lichs.don_gia_kham',
+
             )
             ->orderBy('phieu_dat_lichs.id', 'desc')
             ->get();
@@ -53,6 +68,17 @@ class LichHenController extends Controller
     }
     public function timKiemLichHen(Request $request)
     {
+        // Kiểm tra quyền: Quản lý lịch hẹn khám bệnh (ID = 9)
+        $id_chuc_nang = 9;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $data = PhieuDatLich::where(function ($query) use ($request) {
                 if ($request->tu_ngay && $request->den_ngay) {
                     $query->whereDate('phieu_dat_lichs.ngay_dat_hen', '>=', $request->tu_ngay)
@@ -92,12 +118,23 @@ class LichHenController extends Controller
     }
     public function createLichHen(CreateLichHenRequest $request)
     {
+        // Kiểm tra quyền: Quản lý lịch hẹn khám bệnh (ID = 9)
+        $id_chuc_nang = 9;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $idBenhNhan = $request->id_benh_nhan;
         $idBacSi = $request->id_bac_si;
         $ngayHen = $request->ngay_hen;
         $gioHen = $request->gio_hen;
         $lyDoKham = $request->ly_do_kham;
-        
+
         $gioHopLe = strlen($gioHen) === 5 ? ($gioHen . ':00') : $gioHen;
         $thoiGianHen = $ngayHen . ' ' . $gioHopLe;
         $lichLamViec = LichLamViec::where('id_bac_si', $idBacSi)
@@ -143,6 +180,17 @@ class LichHenController extends Controller
     }
     public function xacNhanLichHen(XacNhanLichHenRequest $request)
     {
+        // Kiểm tra quyền: Quản lý lịch hẹn khám bệnh (ID = 9)
+        $id_chuc_nang = 9;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $phieuDatLich = PhieuDatLich::find($request->id);
         if (!$phieuDatLich) {
             return response()->json([
@@ -167,6 +215,17 @@ class LichHenController extends Controller
     }
     public function hoanThanhLichHen(HoanThanhLichHenRequest $request)
     {
+        // Kiểm tra quyền: Quản lý lịch hẹn khám bệnh (ID = 9)
+        $id_chuc_nang = 9;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $chiTietDatLich = ChiTietDatLich::find($request->id);
         if (!$chiTietDatLich) {
             return response()->json([
@@ -206,6 +265,17 @@ class LichHenController extends Controller
     }
     public function huyLichHen(HuyLichHenRequest $request)
     {
+        // Kiểm tra quyền: Quản lý lịch hẹn khám bệnh (ID = 9)
+        $id_chuc_nang = 9;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $phieuDatLich = PhieuDatLich::find($request->id);
         if (!$phieuDatLich) {
             return response()->json([
@@ -224,6 +294,17 @@ class LichHenController extends Controller
     }
     public function changeStatusLichHen(ChangeStatusLichHenRequest $request)
     {
+        // Kiểm tra quyền: Quản lý lịch hẹn khám bệnh (ID = 9)
+        $id_chuc_nang = 9;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $id = $request->id;
         $phieuDatLich = PhieuDatLich::find($id);
         if (!$phieuDatLich) {

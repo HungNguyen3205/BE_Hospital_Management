@@ -35,5 +35,6 @@ class BacSi extends Authenticatable
         'is_block',
         'hash_reset',
         'hash_active',
+        'don_gia_kham',
     ];
 }

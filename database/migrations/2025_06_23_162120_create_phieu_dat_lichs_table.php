@@ -17,6 +17,8 @@ return new class extends Migration
             $table->date('ngay_dat_hen')->nullable();
             $table->text('ly_do_kham')->nullable();
             $table->integer('tinh_trang')->default(1);
+            $table->integer('is_thanh_toan')->default(0);
+            $table->double('tong_tien')->default(0);
             $table->timestamps();
         });
     }

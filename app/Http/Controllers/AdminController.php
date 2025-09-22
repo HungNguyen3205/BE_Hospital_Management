@@ -251,6 +251,17 @@ class AdminController extends Controller
     // Quản lý tài khoản admin
     public function getDataNhanVien()
     {
+        // Kiểm tra quyền: Quản lý nhân viên (ID = 4)
+        $id_chuc_nang = 4;
+        $id_chuc_vu   = Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $data = Admin::join('chuc_vus', 'admins.id_chuc_vu', 'chuc_vus.id')
             ->select('admins.*', 'chuc_vus.ten_chuc_vu')
             ->get();
@@ -262,6 +273,17 @@ class AdminController extends Controller
     }
     public function storeNhanVien(CreateNhanVienRequest $request)
     {
+        // Kiểm tra quyền: Quản lý nhân viên (ID = 4)
+        $id_chuc_nang = 4;
+        $id_chuc_vu   = Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         Admin::create([
             'ho_ten'        => $request->ho_ten,
             'email'         => $request->email,
@@ -277,6 +299,17 @@ class AdminController extends Controller
     }
     public function destroyNhanVien(DeleteNhanVienRequest $request)
     {
+        // Kiểm tra quyền: Quản lý nhân viên (ID = 4)
+        $id_chuc_nang = 4;
+        $id_chuc_vu   = Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         Admin::find($request->id)->delete();
         return response()->json([
             'status'    => true,
@@ -285,6 +318,17 @@ class AdminController extends Controller
     }
     public function updateNhanVien(UpdateNhanVienRequest $request)
     {
+        // Kiểm tra quyền: Quản lý nhân viên (ID = 4)
+        $id_chuc_nang = 4;
+        $id_chuc_vu   = Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         Admin::find($request->id)->update([
             'ho_ten'        => $request->ho_ten,
             'email'         => $request->email,
@@ -300,6 +344,17 @@ class AdminController extends Controller
     }
     public function searchNhanVien(Request $request)
     {
+        // Kiểm tra quyền: Quản lý nhân viên (ID = 4)
+        $id_chuc_nang = 4;
+        $id_chuc_vu   = Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $noi_dung_tim_kiem = $request->noi_dung_tim_kiem;
         $data = Admin::where('ho_ten', 'like', '%' . $noi_dung_tim_kiem . '%')->get();
         return response()->json([
@@ -310,6 +365,17 @@ class AdminController extends Controller
     }
     public function changeStatusNhanVien(ChangeStatusNhanVienRequest $request)
     {
+        // Kiểm tra quyền: Quản lý nhân viên (ID = 4)
+        $id_chuc_nang = 4;
+        $id_chuc_vu   = Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $new_tinh_trang = !$request->tinh_trang;
         $data = Admin::find($request->id);
         $data->update(

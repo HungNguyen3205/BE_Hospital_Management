@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BacSiController;
 use App\Http\Controllers\BenhNhanController;
+use App\Http\Controllers\ChucNangController;
 use App\Http\Controllers\ChucVuController;
 use App\Http\Controllers\ChuyenKhoaController;
 use App\Http\Controllers\ChuyenNganhController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\LichLamViecController;
 use App\Http\Controllers\PhanQuyenController;
 use App\Http\Controllers\PhieuDatLichController;
 use App\Http\Controllers\PhongKhamController;
+use App\Http\Controllers\SlideController;
 use App\Http\Controllers\ThongKeController;
 use App\Models\PhongKham;
 use Illuminate\Support\Facades\Route;
@@ -31,15 +33,24 @@ Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function (
     Route::post('profile/update', [AdminController::class, 'updateProfile']);
     Route::post('profile/update-avatar', [AdminController::class, 'updateProfileAvatar']);
     Route::post('profile/change-password', [AdminController::class, 'changePassword']);
+
+
     // CHỨC VỤ
     Route::get('/chuc-vu/data', [ChucVuController::class, 'getData']);
     Route::post('/chuc-vu/create', [ChucVuController::class, 'store']);
-    Route::delete('/chuc-vu/delete/{id}', [ChucVuController::class, 'destroyChucVu']);
-    Route::put('/chuc-vu/update/{id}', [ChucVuController::class, 'updateChucVu']);
+    Route::post('/chuc-vu/delete', [ChucVuController::class, 'destroyChucVu']);
+    Route::post('/chuc-vu/update', [ChucVuController::class, 'updateChucVu']);
+    Route::post('/chuc-vu/change-status', [ChucVuController::class, 'changeStatusChucVu']);
+    Route::post('/chuc-vu/search', [ChucVuController::class, 'searchChucVu']);
     // CHỨC NĂNG
-    Route::get('/chuc-nang/data', [PhanQuyenController::class, 'getDataChucNang']);
+    Route::get('/chuc-nang/data', [ChucNangController::class, 'getDataChucNang']);
     // PHÂN QUYỀN
-    Route::get('/phan-quyen/data/{id_chuc_vu}', [PhanQuyenController::class, 'getData']);
+    Route::get('/phan-quyen/chi-tiet-data', [PhanQuyenController::class, 'getData']);
+    Route::post('/phan-quyen/create', [PhanQuyenController::class, 'createPhanQuyen']);
+    Route::post('/phan-quyen/delete', [PhanQuyenController::class, 'deletePhanQuyen']);
+    Route::post('/phan-quyen/update', [PhanQuyenController::class, 'updatePhanQuyen']);
+
+
 
 
     // Quản lý Nhân viên
@@ -59,6 +70,12 @@ Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function (
     Route::post('/benh-nhan/search', [BenhNhanController::class, 'searchBenhNhan']);
     Route::post('/benh-nhan/chi-tiet-lich-su-kham/{id}', [BenhNhanController::class, 'lichSuKhamBenhById']);
 
+    // Quản lý slide
+    Route::get('/slide/data', [SlideController::class, 'getDataSlide']);
+    Route::post('/slide/create', [SlideController::class, 'createSlide']);
+    Route::post('/slide/update', [SlideController::class, 'updateSlide']);
+    Route::post('/slide/delete', [SlideController::class, 'deleteSlide']);
+    Route::post('/slide/change-status', [SlideController::class, 'changeStatusSlide']);
 
     // Quản lý hồ sơ bệnh án
     Route::get('/ho-so-benh-an/data', [HoSoBenhAnController::class, 'getDataHoSoBenhAn']);
@@ -127,7 +144,8 @@ Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function (
     // Thống kê lịch làm việc theo phòng khám
     Route::post('/thong-ke/lich-lam-viec-theo-phong-kham', [ThongKeController::class, 'getLichLamViecTheoPhongKham']);
 
-
+    // Dashboard
+    Route::get('/dashboard/data', [ThongKeController::class, 'getDashboardData']);
 
 
 });
@@ -179,11 +197,14 @@ Route::group(['prefix' => '/benh-nhan','middleware' => 'BenhNhanMiddleware'], fu
     Route::post('profile/update', [BenhNhanController::class, 'updateProfile']);
     Route::post('profile/update-avatar', [BenhNhanController::class, 'updateProfileAvatar']);
     Route::post('profile/change-password', [BenhNhanController::class, 'changePassword']);
-
+    // Lấy lịch hẹn
+    Route::get('/lich-hen/data', [BenhNhanController::class, 'getDataLichHenBenhNhan']);
     // Bệnh nhân đặt lịch khám
     Route::post('/dat-lich-kham', [PhieuDatLichController::class, 'datLichKhamBenhNhan']);
     Route::post('/bac-si/by-chuyen-khoa', [PhieuDatLichController::class, 'getBacSiTheoChuyenKhoa']);
 
+    //Thanh toán lịch hẹn
+    Route::post('/thanh-toan-lich-hen', [PhieuDatLichController::class, 'thanhToanLichHen']);
 });
 
 // API CLIENT

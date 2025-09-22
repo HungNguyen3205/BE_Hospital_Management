@@ -34,6 +34,7 @@ return new class extends Migration
             $table->integer('is_block')->default(0);
             $table->string('hash_reset')->nullable();
             $table->string('hash_active')->nullable();
+            $table->integer('don_gia_kham')->default(3000)->comment('Đơn giá khám của bác sĩ (VNĐ)');
             $table->timestamps();
         });
     }

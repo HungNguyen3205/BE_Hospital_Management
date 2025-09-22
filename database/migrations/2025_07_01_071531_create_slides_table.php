@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('slides', function (Blueprint $table) {
             $table->id();
             $table->string('hinh_anh');
+            $table->integer('tinh_trang')->default(1);
             $table->timestamps();
         });
     }
