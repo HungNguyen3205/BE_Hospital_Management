@@ -39,7 +39,7 @@ class HomePageController extends Controller
                 'chuyen_khoas.mo_ta',
             )
             ->get();
-        $data_slide = Slide::get();
+        $data_slide = Slide::where('tinh_trang', 1)->get();
         return response()->json([
             'data' => $data,
             'data_chuyen_khoa' => $data_chuyen_khoa,
@@ -60,7 +60,7 @@ class HomePageController extends Controller
         )
         ->orderBy('chuyen_khoas.ten_chuyen_khoa')
         ->get();
-        $data_slide = Slide::get();
+        $data_slide = Slide::where('tinh_trang', 1)->get();
 
         return response()->json([
             'data' => $data_chuyen_khoa,
@@ -101,7 +101,7 @@ class HomePageController extends Controller
                 'phong_khams.ten_phong_kham',
             )
             ->get();
-        $data_slide = Slide::get();
+        $data_slide = Slide::where('tinh_trang', 1)->get();
 
         return response()->json([
             'data' => $data,

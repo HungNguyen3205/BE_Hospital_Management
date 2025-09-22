@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('don_thuoc')->nullable();
             $table->string('chuan_doan')->nullable();
             $table->string('ghi_chu')->nullable();
+            $table->integer('don_gia_kham')->default(0);
             $table->dateTime('thoi_gian_ket_thuc_kham')->nullable();
             $table->string('nhan_xet')->nullable();
             $table->date('ngay_danh_gia')->nullable();

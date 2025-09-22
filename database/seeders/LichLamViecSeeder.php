@@ -15,7 +15,6 @@ class LichLamViecSeeder extends Seeder
         $ngayBatDau = \Carbon\Carbon::today()->subDays(7);
         $ngayKetThuc = \Carbon\Carbon::today()->addDays(30);
 
-        // Định nghĩa 3 ca làm việc chuẩn trong ngày
         $caLamViec = [
             // Sáng
             ['bat_dau' => '08:00:00', 'ket_thuc' => '12:00:00'],

@@ -8,6 +8,7 @@ class Slide extends Model
 {
     protected $table = 'slides';
     protected $fillable = [
-        'hinh_anh'
+        'hinh_anh',
+        'tinh_trang',
     ];
 }

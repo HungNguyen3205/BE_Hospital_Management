@@ -19,5 +19,6 @@ class ChiTietDatLich extends Model
         'chuan_doan',
         'ghi_chu',
         'thoi_gian_ket_thuc_kham',
+        'don_gia_kham',
     ];
 }

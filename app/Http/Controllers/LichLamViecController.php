@@ -47,6 +47,17 @@ class LichLamViecController extends Controller
     }
     public function getDataLichLamViecBacSi(Request $request)
     {
+        // Kiểm tra quyền: Quản lý lịch làm việc bác sĩ (ID = 11)
+        $id_chuc_nang = 11;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $data = LichLamViec::join('bac_sis', 'lich_lam_viecs.id_bac_si', '=', 'bac_sis.id')
             ->select(
                 'lich_lam_viecs.id',
@@ -66,6 +77,17 @@ class LichLamViecController extends Controller
     }
     public function createLichLamViecBacSi(CreateLichLamViecRequest $request)
     {
+        // Kiểm tra quyền: Quản lý lịch làm việc bác sĩ (ID = 11)
+        $id_chuc_nang = 11;
+        $id_chuc_vu   = \Illuminate\Support\Facades\Auth::guard('sanctum')->user()->id_chuc_vu;
+        $check        = \App\Models\PhanQuyen::where('id_chuc_vu', $id_chuc_vu)->where('id_chuc_nang', $id_chuc_nang)->first();
+        if (!$check) {
+            return response()->json([
+                'status'    =>  false,
+                'message'   =>  'Bạn không có quyền thực hiện chức năng này!'
+            ]);
+        }
+
         $bacSi = BacSi::find($request->id_bac_si);
         if (!$bacSi) {
             return response()->json([

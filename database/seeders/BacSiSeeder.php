@@ -39,6 +39,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 5000, // Tim mạch
             ],
             [
                 'id' => 2,
@@ -63,6 +64,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3500, // Da liễu
             ],
             [
                 'id' => 3,
@@ -87,6 +89,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 5000, // Nội tổng quát - Tiến sĩ
             ],
             [
                 'id' => 4,
@@ -111,6 +114,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 4000, // Nhi khoa
             ],
             [
                 'id' => 5,
@@ -135,6 +139,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3000, // Mắt
             ],
             [
                 'id' => 6,
@@ -159,6 +164,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 4500, // Sản phụ khoa
             ],
             [
                 'id' => 7,
@@ -183,6 +189,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3800, // Giá mặc định
             ],
             [
                 'id' => 8,
@@ -207,6 +214,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3800, // Giá mặc định
             ],
             [
                 'id' => 9,
@@ -231,6 +239,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3800, // Giá mặc định
             ],
             [
                 'id' => 10,
@@ -255,6 +264,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3800, // Giá mặc định
             ],
             [
                 'id' => 11,
@@ -279,6 +289,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3800, // Giá mặc định
             ],
             [
                 'id' => 12,
@@ -303,6 +314,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3800, // Giá mặc định
             ],
             [
                 'id' => 13,
@@ -327,6 +339,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3800, // Giá mặc định
             ],
             [
                 'id' => 14,
@@ -351,6 +364,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3800, // Giá mặc định
             ],
             [
                 'id' => 15,
@@ -375,6 +389,7 @@ class BacSiSeeder extends Seeder
                 'is_block' => 0,
                 'hash_reset' => null,
                 'hash_active' => null,
+                'don_gia_kham' => 3000, // Cấp cứu
             ],
         ]);
     }
