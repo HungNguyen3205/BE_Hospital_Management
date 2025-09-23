@@ -199,8 +199,12 @@ Route::group(['prefix' => '/benh-nhan','middleware' => 'BenhNhanMiddleware'], fu
     Route::post('profile/change-password', [BenhNhanController::class, 'changePassword']);
     // Lấy lịch hẹn
     Route::get('/lich-hen/data', [BenhNhanController::class, 'getDataLichHenBenhNhan']);
+
     // Bệnh nhân đặt lịch khám
     Route::post('/dat-lich-kham', [PhieuDatLichController::class, 'datLichKhamBenhNhan']);
+    // Bệnh nhân hủy lịch khám
+    Route::post('/huy-lich-kham', [PhieuDatLichController::class, 'huyLichKhamBenhNhan']);
+
     Route::post('/bac-si/by-chuyen-khoa', [PhieuDatLichController::class, 'getBacSiTheoChuyenKhoa']);
 
     //Thanh toán lịch hẹn
@@ -213,6 +217,10 @@ Route::get('/client/chuyen-khoa/data', [HomePageController::class, 'getChuyenKho
 Route::get('/client/chuyen-khoa/chi-tiet/{id}', [HomePageController::class, 'getChuyenKhoaClientById']);
 Route::get('/client/bac-si/data', [HomePageController::class, 'getBacSiClient']);
 Route::get('/client/bac-si/chi-tiet/{id}', [HomePageController::class, 'getBacSiClientByIds']);
+
+
+Route::get('/auto-thanh-toan-lich-hen', [PhieuDatLichController::class, 'autoThanhToanLichHen']);
+
 
 
 
