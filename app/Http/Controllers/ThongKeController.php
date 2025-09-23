@@ -45,6 +45,7 @@ class ThongkeController extends Controller
         }
 
         return response()->json([
+            'status' => true,
             'data' => $data,
             'array_ten_chuyen_khoa' => $array_ten_chuyen_khoa,
             'array_tong_lich_hen' => $array_tong_lich_hen,
@@ -81,6 +82,7 @@ class ThongkeController extends Controller
         }
 
         return response()->json([
+            'status' => true,
             'data' => $data,
             'array_ten_bac_si' => $array_ten_bac_si,
             'array_tong_lich_hen' => $array_tong_lich_hen,
@@ -118,6 +120,7 @@ class ThongkeController extends Controller
         }
 
         return response()->json([
+            'status' => true,
             'data' => $data,
             'array_ten_phong_kham' => $array_ten_phong_kham,
             'array_tong_bac_si' => $array_tong_bac_si,
@@ -173,6 +176,7 @@ class ThongkeController extends Controller
         }
 
         return response()->json([
+            'status' => true,
             'data' => $data,
             'thong_ke' => $thongKe,
             'array_ten_bac_si' => $array_ten_bac_si,
@@ -210,6 +214,7 @@ class ThongkeController extends Controller
         }
 
         return response()->json([
+            'status' => true,
             'data' => $data,
             'array_ten_phong_kham' => $array_ten_phong_kham,
             'array_tong_lich_lam_viec' => $array_tong_lich_lam_viec,

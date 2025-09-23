@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendMailJob;
 use App\Models\ChiTietDatLich;
 use App\Models\PhieuDatLich;
 use App\Models\BacSi;
+use App\Models\BenhNhan;
 use App\Models\LichLamViec;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class PhieuDatLichController extends Controller
@@ -53,23 +56,24 @@ class PhieuDatLichController extends Controller
             ], 400);
         }
 
+
+        // Lấy đơn giá khám từ bác sĩ
+        $bacSi = BacSi::find($idBacSi);
+        $tongTien = $bacSi->don_gia_kham;
         $phieuDatLich = PhieuDatLich::create([
             'id_benh_nhan' => $user->id,
             'ngay_dat_hen' => $ngayHen,
             'ly_do_kham' => $request->ly_do_kham,
+            'tong_tien' => $tongTien,
             'tinh_trang' => PhieuDatLich::TINH_TRANG_CHO_XAC_NHAN,
             'is_thanh_toan' => PhieuDatLich::IS_THANH_TOAN_CHUA_THANH_TOAN,
         ]);
-        // Lấy đơn giá khám từ bác sĩ
-        $bacSi = BacSi::find($idBacSi);
-        $donGiaKham = $bacSi ? $bacSi->don_gia_kham : 3000; // Giá mặc định nếu không tìm thấy
-
         ChiTietDatLich::create([
             'id_phieu_dat_lich' => $phieuDatLich->id,
             'id_bac_si' => $idBacSi,
             'thoi_gian_bat_dau' => $batDau,
             'thoi_gian_ket_thuc' => $ketThuc,
-            'don_gia_kham' => $donGiaKham,
+            'don_gia_kham' => $tongTien,
         ]);
         return response()->json([
             'status' => true,
@@ -149,6 +153,75 @@ class PhieuDatLichController extends Controller
             'status' => true,
             'data' => $data
         ]);
+    }
+    public function huyLichKhamBenhNhan(Request $request)
+    {
+        $user = Auth::guard('sanctum')->user();
+        if (!$user) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy thông tin người dùng'
+            ], 401);
+        }
+        $phieuDatLich = PhieuDatLich::where('id_benh_nhan', $user->id)
+            ->where('id', $request->id)
+            ->first();
+        if (!$phieuDatLich) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Lịch hẹn không tồn tại'
+            ], 400);
+        }
+        $phieuDatLich->update([
+            'tinh_trang' => PhieuDatLich::TINH_TRANG_DA_HUY
+        ]);
+        return response()->json([
+            'status' => true,
+            'message' => 'Hủy lịch khám thành công'
+        ]);
+    }
+    public function autoThanhToanLichHen()
+    {
+        $payload = [
+            "USERNAME"  => "THANHTRUONG2311",
+            "PASSWORD"  => "TruongCuaMaiLinh2809",
+            "DAY_BEGIN" => Carbon::now()->format('d/m/Y'),
+            "DAY_END"   => Carbon::now()->format('d/m/Y'),
+            "NUMBER_MB" => "1910061030119"
+        ];
+        $client = new \GuzzleHttp\Client();
+        $res = $client->request('POST', "https://api-mb.midstack.io.vn/api/transactions", [
+            'json' => $payload
+        ]);
+
+        $data = json_decode($res->getBody(), true);
+        $list_history = $data['data']["transactionHistoryList"];
+        foreach ($list_history as $index => $value) {
+            if (preg_match('/TTKB(\d+)/', $value["description"], $matches)) {
+                $id_don_hang = (int)$matches[1];
+            } else {
+                $id_don_hang = null; // hoặc xử lý nếu không tìm thấy
+            }
+            $row = PhieuDatLich::where('id', $id_don_hang)
+                ->where('is_thanh_toan', 0)
+                ->where('tong_tien', "=", $value["creditAmount"])
+                ->where('tinh_trang', 1)
+                ->first();
+            if ($row) {
+                $row->is_thanh_toan = 1;
+                $row->save();
+
+
+                $benhNhan = BenhNhan::where('id', $row->id_benh_nhan)->first();
+                $xxx['ho_ten'] = $benhNhan->ho_ten;
+                $xxx['so_tien'] = $row->tong_tien;
+                $xxx['ly_do_kham'] = $row->ly_do_kham;
+
+                SendMailJob::dispatch($xxx, 'thanh_toan_lich_hen', 'Thông báo thanh toán', $benhNhan->email);
+            }
+        }
+
+        return $data;
     }
 
 }
