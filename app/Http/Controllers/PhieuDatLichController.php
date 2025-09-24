@@ -210,8 +210,6 @@ class PhieuDatLichController extends Controller
             if ($row) {
                 $row->is_thanh_toan = 1;
                 $row->save();
-
-
                 $benhNhan = BenhNhan::where('id', $row->id_benh_nhan)->first();
                 $xxx['ho_ten'] = $benhNhan->ho_ten;
                 $xxx['so_tien'] = $row->tong_tien;

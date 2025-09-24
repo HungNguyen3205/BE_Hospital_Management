@@ -165,7 +165,7 @@ Route::group(['prefix' => '/bac-si','middleware' => 'BacSiMiddleware'], function
     Route::post('/benh-nhan/lich-su-kham', [BacSiController::class, 'getLichSuKhamBenh']);
     Route::post('/benh-nhan/tim-kiem', [BacSiController::class, 'timKiemBenhNhan']);
 
-
+    //Thống kê
     Route::get('/profile/data', [BacSiController::class, 'getProfile']);
     Route::post('/profile/update', [BacSiController::class, 'updateProfile']);
     Route::post('/profile/update-avatar', [BacSiController::class, 'updateProfileAvatar']);
@@ -206,9 +206,6 @@ Route::group(['prefix' => '/benh-nhan','middleware' => 'BenhNhanMiddleware'], fu
     Route::post('/huy-lich-kham', [PhieuDatLichController::class, 'huyLichKhamBenhNhan']);
 
     Route::post('/bac-si/by-chuyen-khoa', [PhieuDatLichController::class, 'getBacSiTheoChuyenKhoa']);
-
-    //Thanh toán lịch hẹn
-    Route::post('/thanh-toan-lich-hen', [PhieuDatLichController::class, 'thanhToanLichHen']);
 });
 
 // API CLIENT
