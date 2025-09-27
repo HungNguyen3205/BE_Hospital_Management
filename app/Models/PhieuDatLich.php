@@ -8,6 +8,7 @@ class PhieuDatLich extends Model
 {
     protected $table = 'phieu_dat_lichs';
     protected $fillable = [
+        'ma_dat_lich',
         'id_benh_nhan',
         'ngay_dat_hen',
         'ly_do_kham',

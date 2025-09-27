@@ -163,8 +163,10 @@ class LichHenController extends Controller
                 'ly_do_kham' => $lyDoKham,
                 'ngay_dat_hen' => $ngayHen,
                 'tinh_trang' => PhieuDatLich::TINH_TRANG_CHO_XAC_NHAN
-            ]);
 
+            ]);
+            $phieuDatLich->ma_dat_lich = 'HDBS' . str_pad($phieuDatLich->id, 6, '0', STR_PAD_LEFT);
+            $phieuDatLich->save();
             ChiTietDatLich::create([
                 'id_phieu_dat_lich' => $phieuDatLich->id,
                 'id_bac_si' => $idBacSi,

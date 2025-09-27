@@ -345,6 +345,58 @@ class ChiTietDatLichSeeder extends Seeder
             ['id_phieu_dat_lich' => 116,'id_bac_si' => 1,  'thoi_gian_bat_dau' => '2025-10-12 13:00:00', 'thoi_gian_ket_thuc' => '2025-10-12 13:30:00', 'chuan_doan' => 'Thai khỏe mạnh 28 tuần', 'don_thuoc' => 'Omega 3', 'ghi_chu' => 'Thai nhi phát triển tốt', 'don_gia_kham' => 4500, 'created_at' => '2025-10-12 13:00:00'],
         ]);
 
-        // Phần còn lại là null (chưa khám hoặc đã hủy) sẽ được tạo khi cần
+        // Backfill: tạo chi tiết cho mọi phiếu chưa có chi tiết để tránh dữ liệu null khi tra cứu
+        $existingDetailPhieuIds = DB::table('chi_tiet_dat_lichs')->pluck('id_phieu_dat_lich')->toArray();
+        $missingPhieus = DB::table('phieu_dat_lichs')
+            ->whereNotIn('id', $existingDetailPhieuIds)
+            ->select('id', 'ngay_dat_hen', 'tinh_trang')
+            ->orderBy('id')
+            ->get();
+
+        $inserts = [];
+        foreach ($missingPhieus as $row) {
+            $id = (int) $row->id;
+            $date = $row->ngay_dat_hen ?: now()->toDateString();
+            $start = $date . ' 08:00:00';
+            $end = $date . ' 08:30:00';
+            $doctorId = (($id - 1) % 15) + 1; // phân bổ vòng tròn 15 bác sĩ có sẵn
+            $isConfirmed = ((int)($row->tinh_trang ?? 0)) === 1; // tinh_trang = 1
+            $inserts[] = [
+                'id_phieu_dat_lich' => $id,
+                'id_bac_si' => $doctorId,
+                'thoi_gian_bat_dau' => $start,
+                'thoi_gian_ket_thuc' => $end,
+                'chuan_doan' => $isConfirmed ? 'Chẩn đoán tạm thời' : null,
+                'don_thuoc' => $isConfirmed ? 'Paracetamol 500mg x 10 viên' : null,
+                'ghi_chu' => $isConfirmed ? 'Theo dõi thêm và tái khám khi cần' : null,
+                'don_gia_kham' => 3000,
+                'created_at' => $date . ' 08:00:00',
+            ];
+        }
+        if (!empty($inserts)) {
+            DB::table('chi_tiet_dat_lichs')->insert($inserts);
+        }
+
+        // Đảm bảo mọi phiếu có tinh_trang = 1 đều có chuan_doan, don_thuoc, ghi_chu (nếu đang null)
+        $phieuXacNhanIds = DB::table('phieu_dat_lichs')
+            ->where('tinh_trang', 1)
+            ->pluck('id')
+            ->toArray();
+
+        if (!empty($phieuXacNhanIds)) {
+            $rows = DB::table('chi_tiet_dat_lichs')
+                ->whereIn('id_phieu_dat_lich', $phieuXacNhanIds)
+                ->get(['id', 'chuan_doan', 'don_thuoc', 'ghi_chu']);
+
+            foreach ($rows as $r) {
+                $update = [];
+                if ($r->chuan_doan === null) $update['chuan_doan'] = 'Chẩn đoán tạm thời';
+                if ($r->don_thuoc === null) $update['don_thuoc'] = 'Paracetamol 500mg x 10 viên';
+                if ($r->ghi_chu === null) $update['ghi_chu'] = 'Theo dõi thêm và tái khám khi cần';
+                if (!empty($update)) {
+                    DB::table('chi_tiet_dat_lichs')->where('id', $r->id)->update($update);
+                }
+            }
+        }
     }
 }

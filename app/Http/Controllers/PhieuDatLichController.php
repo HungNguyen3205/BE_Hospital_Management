@@ -68,6 +68,10 @@ class PhieuDatLichController extends Controller
             'tinh_trang' => PhieuDatLich::TINH_TRANG_CHO_XAC_NHAN,
             'is_thanh_toan' => PhieuDatLich::IS_THANH_TOAN_CHUA_THANH_TOAN,
         ]);
+
+        $phieuDatLich->ma_dat_lich = 'HDBS' . str_pad($phieuDatLich->id, 6, '0', STR_PAD_LEFT);
+        $phieuDatLich->save();
+
         ChiTietDatLich::create([
             'id_phieu_dat_lich' => $phieuDatLich->id,
             'id_bac_si' => $idBacSi,
@@ -220,6 +224,61 @@ class PhieuDatLichController extends Controller
         }
 
         return $data;
+    }
+
+    public function kiemTraMaDatLich(Request $request)
+    {
+        $maDatLich = trim((string)($request->ma_dat_lich ?? ''));
+        if ($maDatLich === '') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Vui lòng nhập mã đặt lịch'
+            ], 422);
+        }
+
+        $row = PhieuDatLich::leftJoin('chi_tiet_dat_lichs', 'phieu_dat_lichs.id', '=', 'chi_tiet_dat_lichs.id_phieu_dat_lich')
+            ->leftJoin('benh_nhans', 'phieu_dat_lichs.id_benh_nhan', '=', 'benh_nhans.id')
+            ->leftJoin('bac_sis', 'chi_tiet_dat_lichs.id_bac_si', '=', 'bac_sis.id')
+            ->leftJoin('phong_khams', 'bac_sis.id_phong_kham', '=', 'phong_khams.id')
+            ->leftJoin('bac_si_chuyen_nganhs', 'bac_sis.id', '=', 'bac_si_chuyen_nganhs.id_bac_si')
+            ->leftJoin('chuyen_khoas', 'bac_si_chuyen_nganhs.id_chuyen_khoa', '=', 'chuyen_khoas.id')
+            ->where('phieu_dat_lichs.ma_dat_lich', $maDatLich)
+            ->select(
+                'phieu_dat_lichs.ma_dat_lich',
+                'phieu_dat_lichs.ly_do_kham',
+                'phieu_dat_lichs.is_thanh_toan',
+                'benh_nhans.ho_ten as ten_benh_nhan',
+                'bac_sis.ho_ten as ten_bac_si',
+                'chuyen_khoas.ten_chuyen_khoa',
+                'phong_khams.ten_phong_kham',
+                'chi_tiet_dat_lichs.thoi_gian_bat_dau',
+                'chi_tiet_dat_lichs.thoi_gian_ket_thuc'
+            )
+            ->first();
+
+        if (!$row) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Không tìm thấy phiếu đặt lịch phù hợp'
+            ], 404);
+        }
+
+        $data = [
+            'ma_dat_lich' => $row->ma_dat_lich,
+            'ten_benh_nhan' => $row->ten_benh_nhan,
+            'ten_bac_si' => $row->ten_bac_si,
+            'ten_chuyen_khoa' => $row->ten_chuyen_khoa,
+            'ten_phong_kham' => $row->ten_phong_kham,
+            'thoi_gian_bat_dau' => $row->thoi_gian_bat_dau,
+            'thoi_gian_ket_thuc' => $row->thoi_gian_ket_thuc,
+            'ly_do_kham' => $row->ly_do_kham,
+            'is_thanh_toan' => (int) $row->is_thanh_toan,
+        ];
+        return response()->json([
+            'status' => true,
+            'data' => $data,
+            'message' => 'Kiểm tra phiếu đặt lịch thành công'
+        ]);
     }
 
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\ChucNangController;
 use App\Http\Controllers\ChucVuController;
 use App\Http\Controllers\ChuyenKhoaController;
 use App\Http\Controllers\ChuyenNganhController;
+use App\Http\Controllers\HoaDonController;
 use App\Http\Controllers\HomePageController;
 use App\Http\Controllers\HoSoBenhAnController;
 use App\Http\Controllers\KhachHangController;
@@ -113,6 +114,11 @@ Route::group(['prefix' => 'admin','middleware' => 'AdminMiddleware'], function (
     Route::post('/bac-si/search', [BacSiController::class, 'searchBacSi']);
     Route::post('/bac-si/change-status', [BacSiController::class, 'changeStatusBacSi']);
 
+    // Alias để khớp với frontend hiện tại
+    Route::post('/kiem-tra-phieu-dat-lich', [PhieuDatLichController::class, 'kiemTraMaDatLich']);
+
+    // Quản lý hóa đơn
+    Route::get('/hoa-don/data', [HoaDonController::class, 'getDataHoaDon']);
 
 
     /////////////////////////////////

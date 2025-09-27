@@ -316,5 +316,18 @@ class PhieuDatLichSeeder extends Seeder
             ['id_benh_nhan' => 69, 'ngay_dat_hen' => '2025-10-24', 'ly_do_kham' => 'Theo dõi gót chân',            'tinh_trang' => 2, 'is_thanh_toan' => 0, 'tong_tien' => 2500],
             ['id_benh_nhan' => 70, 'ngay_dat_hen' => '2025-10-24', 'ly_do_kham' => 'Tái khám da cơ địa 2',         'tinh_trang' => 0, 'is_thanh_toan' => 0, 'tong_tien' => 2200],
         ]);
+
+        // Cập nhật mã đặt lịch (ma_dat_lich) sau khi thêm dữ liệu
+        $ids = DB::table('phieu_dat_lichs')
+            ->whereNull('ma_dat_lich')
+            ->pluck('id');
+
+        foreach ($ids as $id) {
+            DB::table('phieu_dat_lichs')
+                ->where('id', $id)
+                ->update([
+                    'ma_dat_lich' => 'HDBS' . str_pad($id, 6, '0', STR_PAD_LEFT),
+                ]);
+        }
     }
 }
